@@ -3,6 +3,7 @@ import {
   appointments, 
   contactRequests,
   availableSlots,
+  updates,
   type User, 
   type InsertUser,
   type Appointment,
@@ -10,7 +11,9 @@ import {
   type ContactRequest,
   type InsertContactRequest,
   type AvailableSlot,
-  type InsertAvailableSlot
+  type InsertAvailableSlot,
+  type Update,
+  type InsertUpdate
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, gte } from "drizzle-orm";
@@ -36,6 +39,13 @@ export interface IStorage {
   getAvailableSlot(id: string): Promise<AvailableSlot | undefined>;
   updateAvailableSlot(id: string, data: Partial<InsertAvailableSlot>): Promise<AvailableSlot | undefined>;
   deleteAvailableSlot(id: string): Promise<boolean>;
+  
+  createUpdate(update: InsertUpdate): Promise<Update>;
+  getUpdates(): Promise<Update[]>;
+  getPublishedUpdates(): Promise<Update[]>;
+  getUpdate(id: string): Promise<Update | undefined>;
+  updateUpdate(id: string, data: Partial<InsertUpdate>): Promise<Update | undefined>;
+  deleteUpdate(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -134,6 +144,42 @@ export class DatabaseStorage implements IStorage {
 
   async deleteAvailableSlot(id: string): Promise<boolean> {
     const result = await db.delete(availableSlots).where(eq(availableSlots.id, id));
+    return true;
+  }
+
+  async createUpdate(update: InsertUpdate): Promise<Update> {
+    const [newUpdate] = await db.insert(updates).values(update).returning();
+    return newUpdate;
+  }
+
+  async getUpdates(): Promise<Update[]> {
+    return await db.select().from(updates).orderBy(desc(updates.createdAt));
+  }
+
+  async getPublishedUpdates(): Promise<Update[]> {
+    return await db
+      .select()
+      .from(updates)
+      .where(eq(updates.isPublished, true))
+      .orderBy(desc(updates.createdAt));
+  }
+
+  async getUpdate(id: string): Promise<Update | undefined> {
+    const [update] = await db.select().from(updates).where(eq(updates.id, id));
+    return update || undefined;
+  }
+
+  async updateUpdate(id: string, data: Partial<InsertUpdate>): Promise<Update | undefined> {
+    const [updated] = await db
+      .update(updates)
+      .set(data)
+      .where(eq(updates.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteUpdate(id: string): Promise<boolean> {
+    await db.delete(updates).where(eq(updates.id, id));
     return true;
   }
 }
