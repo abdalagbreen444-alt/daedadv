@@ -1,0 +1,295 @@
+import { useTranslation } from "react-i18next";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Calendar, MessageSquare, RefreshCw } from "lucide-react";
+import type { Appointment, ContactRequest } from "@shared/schema";
+
+export default function Admin() {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+
+  const appointmentsQuery = useQuery<Appointment[]>({
+    queryKey: ["/api/appointments"],
+  });
+
+  const contactsQuery = useQuery<ContactRequest[]>({
+    queryKey: ["/api/contact"],
+  });
+
+  const updateAppointmentStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const response = await apiRequest("PATCH", `/api/appointments/${id}`, { status });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      toast({ title: "تم تحديث الحالة بنجاح" });
+    },
+  });
+
+  const updateContactStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const response = await apiRequest("PATCH", `/api/contact/${id}`, { status });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/contact"] });
+      toast({ title: "تم تحديث الحالة بنجاح" });
+    },
+  });
+
+  const getStatusBadge = (status: string) => {
+    const variants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+      pending: "secondary",
+      confirmed: "default",
+      completed: "outline",
+      cancelled: "destructive",
+      new: "default",
+      read: "secondary",
+      replied: "outline",
+    };
+    
+    const labels: Record<string, string> = {
+      pending: t("admin.pending"),
+      confirmed: t("admin.confirmed"),
+      completed: t("admin.completed"),
+      cancelled: t("admin.cancelled"),
+      new: t("admin.new"),
+      read: t("admin.read"),
+      replied: t("admin.replied"),
+    };
+
+    return (
+      <Badge variant={variants[status] || "secondary"}>
+        {labels[status] || status}
+      </Badge>
+    );
+  };
+
+  const formatDate = (dateString: string | Date) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("ar-SA", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  return (
+    <div className="min-h-screen py-12">
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl md:text-4xl font-bold">
+            <span className="text-gold">{t("admin.title")}</span>
+          </h1>
+          <Button
+            variant="outline"
+            onClick={() => {
+              appointmentsQuery.refetch();
+              contactsQuery.refetch();
+            }}
+            data-testid="button-refresh"
+          >
+            <RefreshCw className="h-4 w-4 me-2" />
+            {t("common.retry")}
+          </Button>
+        </div>
+
+        <Tabs defaultValue="appointments" className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="appointments" className="gap-2" data-testid="tab-appointments">
+              <Calendar className="h-4 w-4" />
+              {t("admin.appointments")}
+            </TabsTrigger>
+            <TabsTrigger value="contacts" className="gap-2" data-testid="tab-contacts">
+              <MessageSquare className="h-4 w-4" />
+              {t("admin.contacts")}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="appointments">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-gold" />
+                  {t("admin.appointments")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {appointmentsQuery.isLoading ? (
+                  <div className="space-y-4">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : appointmentsQuery.data?.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">
+                    {t("admin.noAppointments")}
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{t("booking.fullName")}</TableHead>
+                          <TableHead>{t("booking.phone")}</TableHead>
+                          <TableHead>{t("booking.serviceType")}</TableHead>
+                          <TableHead>{t("admin.date")}</TableHead>
+                          <TableHead>{t("admin.status")}</TableHead>
+                          <TableHead>{t("admin.actions")}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {appointmentsQuery.data?.map((appointment) => (
+                          <TableRow key={appointment.id} data-testid={`appointment-row-${appointment.id}`}>
+                            <TableCell className="font-medium">
+                              {appointment.fullName}
+                            </TableCell>
+                            <TableCell>
+                              <a href={`tel:${appointment.phone}`} className="hover:text-gold">
+                                {appointment.phone}
+                              </a>
+                            </TableCell>
+                            <TableCell>{appointment.serviceType}</TableCell>
+                            <TableCell>
+                              <div className="text-sm">
+                                <div>{appointment.preferredDate}</div>
+                                <div className="text-muted-foreground">{appointment.preferredTime}</div>
+                              </div>
+                            </TableCell>
+                            <TableCell>{getStatusBadge(appointment.status)}</TableCell>
+                            <TableCell>
+                              <Select
+                                value={appointment.status}
+                                onValueChange={(value) =>
+                                  updateAppointmentStatus.mutate({ id: appointment.id, status: value })
+                                }
+                              >
+                                <SelectTrigger className="w-32" data-testid={`select-status-${appointment.id}`}>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="pending">{t("admin.pending")}</SelectItem>
+                                  <SelectItem value="confirmed">{t("admin.confirmed")}</SelectItem>
+                                  <SelectItem value="completed">{t("admin.completed")}</SelectItem>
+                                  <SelectItem value="cancelled">{t("admin.cancelled")}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="contacts">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageSquare className="h-5 w-5 text-gold" />
+                  {t("admin.contacts")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {contactsQuery.isLoading ? (
+                  <div className="space-y-4">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : contactsQuery.data?.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">
+                    {t("admin.noContacts")}
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{t("contact.form.fullName")}</TableHead>
+                          <TableHead>{t("contact.form.phone")}</TableHead>
+                          <TableHead>{t("contact.form.subject")}</TableHead>
+                          <TableHead>{t("admin.date")}</TableHead>
+                          <TableHead>{t("admin.status")}</TableHead>
+                          <TableHead>{t("admin.actions")}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {contactsQuery.data?.map((contact) => (
+                          <TableRow key={contact.id} data-testid={`contact-row-${contact.id}`}>
+                            <TableCell className="font-medium">
+                              {contact.fullName}
+                            </TableCell>
+                            <TableCell>
+                              <a href={`tel:${contact.phone}`} className="hover:text-gold">
+                                {contact.phone}
+                              </a>
+                            </TableCell>
+                            <TableCell>
+                              <div className="max-w-xs">
+                                <div className="font-medium">{contact.subject}</div>
+                                <div className="text-sm text-muted-foreground truncate">
+                                  {contact.message}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>{formatDate(contact.createdAt)}</TableCell>
+                            <TableCell>{getStatusBadge(contact.status)}</TableCell>
+                            <TableCell>
+                              <Select
+                                value={contact.status}
+                                onValueChange={(value) =>
+                                  updateContactStatus.mutate({ id: contact.id, status: value })
+                                }
+                              >
+                                <SelectTrigger className="w-32" data-testid={`select-contact-status-${contact.id}`}>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="new">{t("admin.new")}</SelectItem>
+                                  <SelectItem value="read">{t("admin.read")}</SelectItem>
+                                  <SelectItem value="replied">{t("admin.replied")}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,416 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+
+const resources = {
+  ar: {
+    translation: {
+      nav: {
+        home: "الرئيسية",
+        services: "الخدمات",
+        about: "من نحن",
+        contact: "تواصل معنا",
+        booking: "حجز موعد",
+        admin: "لوحة التحكم"
+      },
+      hero: {
+        title: "مكتب المحامية دعد عصام محاجنة",
+        subtitle: "محامية ومحكّمة متخصصة في قضايا المرور",
+        location: "أم الفحم",
+        cta: "احجز استشارة مجانية",
+        contact: "تواصل معنا"
+      },
+      services: {
+        title: "خدماتنا",
+        subtitle: "نقدم لكم خدمات قانونية متخصصة في مجال المرور",
+        trafficViolations: {
+          title: "الاعتراض على المخالفات",
+          description: "تقديم اعتراضات قانونية على مخالفات السير والمرور مع متابعة كاملة للقضية"
+        },
+        courtRepresentation: {
+          title: "التمثيل في المحكمة",
+          description: "تمثيل قانوني احترافي أمام محاكم المرور والقضايا الجنائية المرورية"
+        },
+        legalConsultation: {
+          title: "الاستشارات القانونية",
+          description: "استشارات قانونية متخصصة في جميع قضايا المرور والسير"
+        },
+        mediation: {
+          title: "الوساطة القانونية",
+          description: "خدمات الوساطة لحل النزاعات خارج المحكمة بطريقة سريعة وفعالة"
+        },
+        licenseIssues: {
+          title: "قضايا رخص القيادة",
+          description: "معالجة قضايا سحب الرخصة وإعادتها والتعليق"
+        },
+        accidents: {
+          title: "حوادث الطرق",
+          description: "تمثيل قانوني في قضايا حوادث الطرق والتعويضات"
+        }
+      },
+      about: {
+        title: "من نحن",
+        subtitle: "خبرة واحترافية في خدمتكم",
+        description: "المحامية دעد עصام محاجנه، محامية ومحكّمة متخصصة في مجال قضايا المرور. نحن نقدم خدمات قانونية عالية الجودة مع الالتزام الكامل بمصلحة العميل.",
+        experience: "سنوات من الخبرة",
+        cases: "قضية ناجحة",
+        clients: "عميل راضٍ",
+        successRate: "نسبة النجاح"
+      },
+      booking: {
+        title: "احجز موعدك",
+        subtitle: "املأ النموذج أدناه لحجز موعد استشارة",
+        fullName: "الاسم الكامل",
+        phone: "رقم الهاتف",
+        email: "البريد الإلكتروني",
+        serviceType: "نوع الخدمة",
+        preferredDate: "التاريخ المفضل",
+        preferredTime: "الوقت المفضل",
+        notes: "ملاحظات إضافية",
+        submit: "إرسال الطلب",
+        success: "تم إرسال طلبك بنجاح! سنتواصل معك قريباً",
+        selectService: "اختر الخدمة",
+        selectTime: "اختر الوقت"
+      },
+      contact: {
+        title: "تواصل معنا",
+        subtitle: "نحن هنا لمساعدتك",
+        form: {
+          fullName: "الاسم الكامل",
+          phone: "رقم الهاتف",
+          email: "البريد الإلكتروني",
+          subject: "الموضوع",
+          message: "الرسالة",
+          attachment: "إرفاق ملف",
+          submit: "إرسال",
+          success: "تم إرسال رسالتك بنجاح!"
+        },
+        info: {
+          phone: "الهاتف",
+          mobile: "الموبايل",
+          location: "الموقع",
+          hours: "ساعات العمل",
+          hoursValue: "الأحد - الخميس: 9:00 - 17:00"
+        }
+      },
+      footer: {
+        rights: "جميع الحقوق محفوظة",
+        attorney: "المحامية دעد עصام محاجנه",
+        followUs: "تابعونا",
+        quickLinks: "روابط سريعة",
+        contactInfo: "معلومات التواصل"
+      },
+      admin: {
+        title: "لوحة التحكم",
+        appointments: "الحجوزات",
+        contacts: "رسائل التواصل",
+        pending: "قيد الانتظار",
+        confirmed: "مؤكد",
+        completed: "مكتمل",
+        cancelled: "ملغي",
+        new: "جديد",
+        read: "مقروء",
+        replied: "تم الرد",
+        noAppointments: "لا توجد حجوزات",
+        noContacts: "لا توجد رسائل",
+        status: "الحالة",
+        date: "التاريخ",
+        actions: "الإجراءات",
+        updateStatus: "تحديث الحالة"
+      },
+      common: {
+        loading: "جاري التحميل...",
+        error: "حدث خطأ",
+        retry: "إعادة المحاولة"
+      },
+      seo: {
+        siteTitle: "المحامية دعد عصام محاجنة | עורכת דין דעד מחאג'נה",
+        defaultDescription: "محامية متخصصة في قضايا المرور. تمثيل قانوني احترافي في أم الفحم والمنطقة",
+        home: "الرئيسية",
+        services: "خدماتنا القانونية",
+        about: "نبذة عنا",
+        contact: "اتصل بنا",
+        booking: "احجز موعد استشارة"
+      }
+    }
+  },
+  he: {
+    translation: {
+      nav: {
+        home: "ראשי",
+        services: "שירותים",
+        about: "אודות",
+        contact: "צור קשר",
+        booking: "קביעת תור",
+        admin: "פאנל ניהול"
+      },
+      hero: {
+        title: "משרד עורכי דין דעד מחאג'נה",
+        subtitle: "עורכת דין ומגשרת, מתמחה בתחום התעבורה",
+        location: "אום אל-פחם",
+        cta: "קבע פגישת ייעוץ חינם",
+        contact: "צור קשר"
+      },
+      services: {
+        title: "השירותים שלנו",
+        subtitle: "אנו מציעים שירותים משפטיים מקצועיים בתחום התעבורה",
+        trafficViolations: {
+          title: "ערעור על דוחות",
+          description: "הגשת ערעורים משפטיים על דוחות תנועה עם מעקב מלא של התיק"
+        },
+        courtRepresentation: {
+          title: "ייצוג בבית משפט",
+          description: "ייצוג משפטי מקצועי בבתי משפט לתעבורה ובתיקים פליליים"
+        },
+        legalConsultation: {
+          title: "ייעוץ משפטי",
+          description: "ייעוץ משפטי מקצועי בכל נושאי התעבורה"
+        },
+        mediation: {
+          title: "גישור",
+          description: "שירותי גישור לפתרון סכסוכים מחוץ לבית המשפט"
+        },
+        licenseIssues: {
+          title: "עניני רישיון",
+          description: "טיפול בשלילת רישיון, השעיה והחזרת רישיון"
+        },
+        accidents: {
+          title: "תאונות דרכים",
+          description: "ייצוג משפטי בתיקי תאונות דרכים ופיצויים"
+        }
+      },
+      about: {
+        title: "אודותינו",
+        subtitle: "ניסיון ומקצועיות לשירותכם",
+        description: "עורכת הדין דעד עיסאם מחאג'נה, עורכת דין ומגשרת המתמחה בתחום התעבורה. אנו מספקים שירותים משפטיים באיכות גבוהה עם מחויבות מלאה לטובת הלקוח.",
+        experience: "שנות ניסיון",
+        cases: "תיקים מוצלחים",
+        clients: "לקוחות מרוצים",
+        successRate: "אחוז הצלחה"
+      },
+      booking: {
+        title: "קבע תור",
+        subtitle: "מלא את הטופס למטה לקביעת פגישת ייעוץ",
+        fullName: "שם מלא",
+        phone: "מספר טלפון",
+        email: "אימייל",
+        serviceType: "סוג השירות",
+        preferredDate: "תאריך מועדף",
+        preferredTime: "שעה מועדפת",
+        notes: "הערות נוספות",
+        submit: "שלח בקשה",
+        success: "הבקשה נשלחה בהצלחה! ניצור איתך קשר בהקדם",
+        selectService: "בחר שירות",
+        selectTime: "בחר שעה"
+      },
+      contact: {
+        title: "צור קשר",
+        subtitle: "אנחנו כאן לעזור לך",
+        form: {
+          fullName: "שם מלא",
+          phone: "מספר טלפון",
+          email: "אימייל",
+          subject: "נושא",
+          message: "הודעה",
+          attachment: "צרף קובץ",
+          submit: "שלח",
+          success: "ההודעה נשלחה בהצלחה!"
+        },
+        info: {
+          phone: "טלפון",
+          mobile: "נייד",
+          location: "מיקום",
+          hours: "שעות פעילות",
+          hoursValue: "ראשון - חמישי: 9:00 - 17:00"
+        }
+      },
+      footer: {
+        rights: "כל הזכויות שמורות",
+        attorney: "עורכת הדין דעד עיסאם מחאג'נה",
+        followUs: "עקבו אחרינו",
+        quickLinks: "קישורים מהירים",
+        contactInfo: "פרטי התקשרות"
+      },
+      admin: {
+        title: "פאנל ניהול",
+        appointments: "תורים",
+        contacts: "הודעות",
+        pending: "ממתין",
+        confirmed: "מאושר",
+        completed: "הושלם",
+        cancelled: "בוטל",
+        new: "חדש",
+        read: "נקרא",
+        replied: "נענה",
+        noAppointments: "אין תורים",
+        noContacts: "אין הודעות",
+        status: "סטטוס",
+        date: "תאריך",
+        actions: "פעולות",
+        updateStatus: "עדכן סטטוס"
+      },
+      common: {
+        loading: "טוען...",
+        error: "אירעה שגיאה",
+        retry: "נסה שוב"
+      },
+      seo: {
+        siteTitle: "עורכת הדין דעד עיסאם מחאג'נה | المحامية دعد عصام محاجنة",
+        defaultDescription: "עורכת דין המתמחה בתחום התעבורה. ייצוג משפטי מקצועי באום אל-פחם והסביבה",
+        home: "ראשי",
+        services: "השירותים המשפטיים שלנו",
+        about: "אודותינו",
+        contact: "צור קשר",
+        booking: "קביעת תור לייעוץ"
+      }
+    }
+  },
+  en: {
+    translation: {
+      nav: {
+        home: "Home",
+        services: "Services",
+        about: "About",
+        contact: "Contact",
+        booking: "Book Appointment",
+        admin: "Admin Panel"
+      },
+      hero: {
+        title: "Daed Mahajane Law Office",
+        subtitle: "Attorney and Mediator, Specializing in Traffic Law",
+        location: "Umm al-Fahm",
+        cta: "Book a Free Consultation",
+        contact: "Contact Us"
+      },
+      services: {
+        title: "Our Services",
+        subtitle: "We provide specialized legal services in traffic law",
+        trafficViolations: {
+          title: "Traffic Violation Appeals",
+          description: "Filing legal appeals against traffic violations with full case follow-up"
+        },
+        courtRepresentation: {
+          title: "Court Representation",
+          description: "Professional legal representation in traffic courts and criminal traffic cases"
+        },
+        legalConsultation: {
+          title: "Legal Consultation",
+          description: "Specialized legal consultations in all traffic matters"
+        },
+        mediation: {
+          title: "Legal Mediation",
+          description: "Mediation services to resolve disputes outside court quickly and effectively"
+        },
+        licenseIssues: {
+          title: "License Issues",
+          description: "Handling license revocation, suspension, and reinstatement cases"
+        },
+        accidents: {
+          title: "Traffic Accidents",
+          description: "Legal representation in traffic accident cases and compensation"
+        }
+      },
+      about: {
+        title: "About Us",
+        subtitle: "Experience and Professionalism at Your Service",
+        description: "Attorney Daed Essam Mahajane, lawyer and mediator specializing in traffic law. We provide high-quality legal services with complete commitment to client interests.",
+        experience: "Years of Experience",
+        cases: "Successful Cases",
+        clients: "Satisfied Clients",
+        successRate: "Success Rate"
+      },
+      booking: {
+        title: "Book Your Appointment",
+        subtitle: "Fill out the form below to schedule a consultation",
+        fullName: "Full Name",
+        phone: "Phone Number",
+        email: "Email",
+        serviceType: "Service Type",
+        preferredDate: "Preferred Date",
+        preferredTime: "Preferred Time",
+        notes: "Additional Notes",
+        submit: "Submit Request",
+        success: "Your request has been submitted successfully! We will contact you soon",
+        selectService: "Select Service",
+        selectTime: "Select Time"
+      },
+      contact: {
+        title: "Contact Us",
+        subtitle: "We are here to help you",
+        form: {
+          fullName: "Full Name",
+          phone: "Phone Number",
+          email: "Email",
+          subject: "Subject",
+          message: "Message",
+          attachment: "Attach File",
+          submit: "Send",
+          success: "Your message has been sent successfully!"
+        },
+        info: {
+          phone: "Phone",
+          mobile: "Mobile",
+          location: "Location",
+          hours: "Working Hours",
+          hoursValue: "Sunday - Thursday: 9:00 AM - 5:00 PM"
+        }
+      },
+      footer: {
+        rights: "All Rights Reserved",
+        attorney: "Attorney Daed Essam Mahajane",
+        followUs: "Follow Us",
+        quickLinks: "Quick Links",
+        contactInfo: "Contact Information"
+      },
+      admin: {
+        title: "Admin Panel",
+        appointments: "Appointments",
+        contacts: "Contact Messages",
+        pending: "Pending",
+        confirmed: "Confirmed",
+        completed: "Completed",
+        cancelled: "Cancelled",
+        new: "New",
+        read: "Read",
+        replied: "Replied",
+        noAppointments: "No appointments",
+        noContacts: "No messages",
+        status: "Status",
+        date: "Date",
+        actions: "Actions",
+        updateStatus: "Update Status"
+      },
+      common: {
+        loading: "Loading...",
+        error: "An error occurred",
+        retry: "Retry"
+      },
+      seo: {
+        siteTitle: "Attorney Daed Essam Mahajane | Traffic Law Specialist",
+        defaultDescription: "Professional traffic law attorney. Expert legal representation in Umm al-Fahm and surrounding areas",
+        home: "Home",
+        services: "Our Legal Services",
+        about: "About Us",
+        contact: "Contact Us",
+        booking: "Book a Consultation"
+      }
+    }
+  }
+};
+
+i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources,
+    fallbackLng: 'ar',
+    interpolation: {
+      escapeValue: false
+    },
+    detection: {
+      order: ['localStorage', 'navigator'],
+      caches: ['localStorage']
+    }
+  });
+
+export default i18n;
