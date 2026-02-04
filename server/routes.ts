@@ -111,7 +111,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "PROHIBITED_CONTENT" });
       }
       
-      const clientIdentifier = (req.user as any)?.claims?.sub || req.ip || 'anonymous';
+      const clientIdentifier = (req.session as any)?.clientId || req.ip || 'anonymous';
       const lastBookingTime = bookingRateLimiter.get(clientIdentifier);
       const oneHour = 60 * 60 * 1000;
       
@@ -120,7 +120,7 @@ export async function registerRoutes(
         return res.status(429).json({ error: "RATE_LIMIT", remainingMinutes });
       }
       
-      const userId = (req.user as any)?.claims?.sub || null;
+      const userId = (req.session as any)?.clientId || null;
       const appointment = await storage.createAppointment({ ...validatedData, userId });
       
       bookingRateLimiter.set(clientIdentifier, Date.now());
@@ -134,7 +134,7 @@ export async function registerRoutes(
 
   app.get("/api/my-appointments", async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = (req.session as any)?.clientId;
       if (!userId) {
         return res.status(401).json({ error: "Authentication required" });
       }

@@ -13,15 +13,14 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)]
 );
 
-// Client users table for Replit Auth (clients who book appointments).
-// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+// Client users table for custom authentication (clients who book appointments).
 export const users = pgTable("client_users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  phone: varchar("phone").unique(),
-  profileImageUrl: varchar("profile_image_url"),
+  username: varchar("username").notNull().unique(),
+  password: varchar("password").notNull(),
+  phone: varchar("phone").notNull().unique(),
+  fullName: varchar("full_name"),
+  email: varchar("email"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
