@@ -13,7 +13,7 @@ export function Header() {
   const { t } = useTranslation();
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
 
   const navItems = [
     { path: "/", label: t("nav.home") },
@@ -64,21 +64,19 @@ export function Header() {
                       {t("nav.myOrders")}
                     </Button>
                   </Link>
-                  <a href="/api/logout">
-                    <Button variant="outline" size="sm" data-testid="button-logout">
-                      <LogOut className="h-4 w-4 me-1" />
-                      {t("nav.logout")}
-                    </Button>
-                  </a>
+                  <Button variant="outline" size="sm" onClick={() => logout()} data-testid="button-logout">
+                    <LogOut className="h-4 w-4 me-1" />
+                    {t("nav.logout")}
+                  </Button>
                 </div>
               ) : (
                 <div className="hidden md:flex">
-                  <a href="/api/login">
+                  <Link href="/login">
                     <Button variant="outline" size="sm" data-testid="button-login">
                       <LogIn className="h-4 w-4 me-1" />
                       {t("nav.login")}
                     </Button>
-                  </a>
+                  </Link>
                 </div>
               )
             )}
@@ -118,20 +116,18 @@ export function Header() {
                             {t("nav.myOrders")}
                           </Button>
                         </Link>
-                        <a href="/api/logout">
-                          <Button variant="outline" className="w-full justify-start text-base" data-testid="mobile-button-logout">
-                            <LogOut className="h-4 w-4 me-2" />
-                            {t("nav.logout")}
-                          </Button>
-                        </a>
+                        <Button variant="outline" className="w-full justify-start text-base" onClick={() => { logout(); setIsOpen(false); }} data-testid="mobile-button-logout">
+                          <LogOut className="h-4 w-4 me-2" />
+                          {t("nav.logout")}
+                        </Button>
                       </>
                     ) : (
-                      <a href="/api/login">
+                      <Link href="/login" onClick={() => setIsOpen(false)}>
                         <Button variant="outline" className="w-full justify-start text-base" data-testid="mobile-button-login">
                           <LogIn className="h-4 w-4 me-2" />
                           {t("nav.login")}
                         </Button>
-                      </a>
+                      </Link>
                     )
                   )}
                   
