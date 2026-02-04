@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff, Send, X, Image, Video } from "lucide-react";
+import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff, Send, X, Image, Video, Upload, Camera, ImageIcon, FolderOpen, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useUpload } from "@/hooks/use-upload";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Appointment, ContactRequest, AvailableSlot, Update } from "@shared/schema";
@@ -67,6 +74,48 @@ export default function Admin() {
   const [mediaContent, setMediaContent] = useState("");
   const [mediaType, setMediaType] = useState<"image" | "video">("image");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  
+  const { uploadFile: uploadMediaFile, progress: uploadProgress } = useUpload({
+    onSuccess: (response) => {
+      const objectPath = response.objectPath;
+      const publicUrl = `/objects/${objectPath}`;
+      setMediaUrl(publicUrl);
+      setIsUploadingMedia(false);
+      toast({ 
+        title: t("admin.uploadSuccess"), 
+        variant: "success" 
+      });
+    },
+    onError: (error) => {
+      setIsUploadingMedia(false);
+      toast({ 
+        title: t("admin.uploadFailed"), 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
+  
+  const handleMediaFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploadingMedia(true);
+    
+    if (file.type.startsWith("video/")) {
+      setMediaType("video");
+    } else if (file.type.startsWith("image/")) {
+      setMediaType("image");
+    }
+    
+    await uploadMediaFile(file);
+    e.target.value = "";
+  };
 
   useEffect(() => {
     checkSession();
@@ -899,6 +948,84 @@ export default function Admin() {
                     </Select>
                   </div>
                   <div className="space-y-2">
+                    <Label>{t("admin.mediaUpload")}</Label>
+                    <div className="flex gap-2">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            className="flex-1"
+                            disabled={isUploadingMedia}
+                            data-testid="button-upload-options"
+                          >
+                            {isUploadingMedia ? (
+                              <>
+                                <RefreshCw className="h-4 w-4 animate-spin ltr:mr-2 rtl:ml-2" />
+                                {t("admin.uploading")} ({uploadProgress}%)
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="h-4 w-4 ltr:mr-2 rtl:ml-2" />
+                                {t("admin.uploadMedia")}
+                                <ChevronDown className="h-4 w-4 ltr:ml-2 rtl:mr-2" />
+                              </>
+                            )}
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-48">
+                          <DropdownMenuItem 
+                            onClick={() => fileInputRef.current?.click()}
+                            data-testid="upload-from-files"
+                          >
+                            <FolderOpen className="h-4 w-4 ltr:mr-2 rtl:ml-2" />
+                            {t("admin.uploadFromFiles")}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => cameraInputRef.current?.click()}
+                            data-testid="upload-from-camera"
+                          >
+                            <Camera className="h-4 w-4 ltr:mr-2 rtl:ml-2" />
+                            {t("admin.uploadFromCamera")}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => galleryInputRef.current?.click()}
+                            data-testid="upload-from-gallery"
+                          >
+                            <ImageIcon className="h-4 w-4 ltr:mr-2 rtl:ml-2" />
+                            {t("admin.uploadFromGallery")}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                    
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*,video/*"
+                      onChange={handleMediaFileUpload}
+                      className="hidden"
+                      data-testid="input-file-upload"
+                    />
+                    <input
+                      ref={cameraInputRef}
+                      type="file"
+                      accept="image/*,video/*"
+                      capture="environment"
+                      onChange={handleMediaFileUpload}
+                      className="hidden"
+                      data-testid="input-camera-upload"
+                    />
+                    <input
+                      ref={galleryInputRef}
+                      type="file"
+                      accept="image/*,video/*"
+                      onChange={handleMediaFileUpload}
+                      className="hidden"
+                      data-testid="input-gallery-upload"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
                     <Label>{t("admin.mediaUrl")}</Label>
                     <Input
                       value={mediaUrl}
@@ -906,7 +1033,25 @@ export default function Admin() {
                       placeholder={t("admin.mediaUrlPlaceholder")}
                       data-testid="input-media-url"
                     />
+                    {mediaUrl && (
+                      <div className="mt-2 p-2 border rounded-md bg-muted/50">
+                        {mediaType === "image" ? (
+                          <img 
+                            src={mediaUrl} 
+                            alt="Preview" 
+                            className="max-h-32 rounded object-contain mx-auto"
+                          />
+                        ) : (
+                          <video 
+                            src={mediaUrl} 
+                            className="max-h-32 rounded mx-auto"
+                            controls
+                          />
+                        )}
+                      </div>
+                    )}
                   </div>
+                  
                   <Button
                     onClick={() => {
                       if (mediaTitle && mediaUrl) {
