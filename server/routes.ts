@@ -48,7 +48,13 @@ export async function registerRoutes(
           return res.status(500).json({ error: "Login failed" });
         }
         (req.session as any).adminId = admin.id;
-        res.json({ success: true, admin: { id: admin.id, username: admin.username } });
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("Session save failed:", saveErr);
+            return res.status(500).json({ error: "Login failed" });
+          }
+          res.json({ success: true, admin: { id: admin.id, username: admin.username } });
+        });
       });
     } catch (error) {
       console.error("Error during admin login:", error);
