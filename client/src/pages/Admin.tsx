@@ -428,6 +428,7 @@ export default function Admin() {
                 appointmentsQuery.refetch();
                 contactsQuery.refetch();
                 slotsQuery.refetch();
+                mediaQuery.refetch();
               }}
               data-testid="button-refresh"
             >
@@ -446,7 +447,7 @@ export default function Admin() {
         </div>
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid w-full max-w-lg grid-cols-3">
+          <TabsList className="grid w-full max-w-2xl grid-cols-4">
             <TabsTrigger value="appointments" className="gap-2" data-testid="tab-appointments">
               <CalendarIcon className="h-4 w-4" />
               {t("admin.appointments")}
@@ -458,6 +459,10 @@ export default function Admin() {
             <TabsTrigger value="availability" className="gap-2" data-testid="tab-availability">
               <Clock className="h-4 w-4" />
               {t("admin.availability")}
+            </TabsTrigger>
+            <TabsTrigger value="media" className="gap-2" data-testid="tab-media">
+              <Image className="h-4 w-4" />
+              {t("admin.mediaTab")}
             </TabsTrigger>
           </TabsList>
 
@@ -839,6 +844,158 @@ export default function Admin() {
                               size="icon"
                               onClick={() => deleteSlot.mutate(slot.id)}
                               data-testid={`button-delete-slot-${slot.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="media">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Image className="h-5 w-5 text-gold" />
+                    {t("admin.addMedia")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>{t("admin.mediaTitle")}</Label>
+                    <Input
+                      value={mediaTitle}
+                      onChange={(e) => setMediaTitle(e.target.value)}
+                      placeholder={t("admin.mediaTitlePlaceholder")}
+                      data-testid="input-media-title"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("admin.mediaDescription")}</Label>
+                    <Textarea
+                      value={mediaContent}
+                      onChange={(e) => setMediaContent(e.target.value)}
+                      placeholder={t("admin.mediaDescriptionPlaceholder")}
+                      rows={3}
+                      data-testid="input-media-content"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("admin.mediaType")}</Label>
+                    <Select value={mediaType} onValueChange={(v) => setMediaType(v as "image" | "video")}>
+                      <SelectTrigger data-testid="select-media-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="image">{t("admin.mediaImage")}</SelectItem>
+                        <SelectItem value="video">{t("admin.mediaVideo")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("admin.mediaUrl")}</Label>
+                    <Input
+                      value={mediaUrl}
+                      onChange={(e) => setMediaUrl(e.target.value)}
+                      placeholder={t("admin.mediaUrlPlaceholder")}
+                      data-testid="input-media-url"
+                    />
+                  </div>
+                  <Button
+                    onClick={() => {
+                      if (mediaTitle && mediaUrl) {
+                        createMedia.mutate({
+                          title: mediaTitle,
+                          content: mediaContent || undefined,
+                          mediaType,
+                          mediaUrl,
+                          isPublished: true,
+                        });
+                      }
+                    }}
+                    disabled={!mediaTitle || !mediaUrl || createMedia.isPending}
+                    className="w-full"
+                    data-testid="button-add-media"
+                  >
+                    {t("admin.addMedia")}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Video className="h-5 w-5 text-gold" />
+                    {t("admin.mediaTab")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {mediaQuery.isLoading ? (
+                    <div className="space-y-4">
+                      {[1, 2, 3].map((i) => (
+                        <Skeleton key={i} className="h-24 w-full" />
+                      ))}
+                    </div>
+                  ) : mediaQuery.data?.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-8">
+                      {t("admin.noMedia")}
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {mediaQuery.data?.map((media) => (
+                        <div
+                          key={media.id}
+                          className="border rounded-lg p-4 space-y-3"
+                          data-testid={`media-${media.id}`}
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <h4 className="font-medium">{media.title}</h4>
+                              {media.content && (
+                                <p className="text-sm text-muted-foreground mt-1">{media.content}</p>
+                              )}
+                              <Badge variant="outline" className="mt-2">
+                                {media.mediaType === "image" ? t("admin.mediaImage") : t("admin.mediaVideo")}
+                              </Badge>
+                            </div>
+                            <div className="w-20 h-20 rounded overflow-hidden bg-muted flex-shrink-0">
+                              {media.mediaType === "image" ? (
+                                <img
+                                  src={media.mediaUrl}
+                                  alt={media.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center">
+                                  <Video className="h-8 w-8 text-muted-foreground" />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Checkbox
+                                id={`published-${media.id}`}
+                                checked={media.isPublished}
+                                onCheckedChange={(checked) =>
+                                  updateMedia.mutate({ id: media.id, data: { isPublished: !!checked } })
+                                }
+                              />
+                              <label htmlFor={`published-${media.id}`} className="text-sm">
+                                {media.isPublished ? t("admin.published") : t("admin.unpublished")}
+                              </label>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => deleteMedia.mutate(media.id)}
+                              data-testid={`button-delete-media-${media.id}`}
                             >
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>

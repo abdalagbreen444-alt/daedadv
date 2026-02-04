@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Home from "@/pages/Home";
 import Services from "@/pages/Services";
 import About from "@/pages/About";
@@ -27,9 +28,21 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/services" component={Services} />
       <Route path="/about" component={About} />
-      <Route path="/contact" component={Contact} />
-      <Route path="/booking" component={Booking} />
-      <Route path="/my-orders" component={MyOrders} />
+      <Route path="/contact">
+        <ProtectedRoute>
+          <Contact />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/booking">
+        <ProtectedRoute>
+          <Booking />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/my-orders">
+        <ProtectedRoute>
+          <MyOrders />
+        </ProtectedRoute>
+      </Route>
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route path="/forgot-password" component={ForgotPassword} />
