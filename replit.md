@@ -84,7 +84,15 @@ The server serves both the API and the built frontend in production. In developm
 
 ## Recent Changes
 
-### Admin Authentication System (Latest)
+### Customer Portal (Latest)
+- Added "My Orders" page for customers to view their appointment history
+- Customers can log in using Replit Auth (Google/GitHub/email via OpenID Connect)
+- Login/logout buttons and "My Orders" navigation link in header
+- Appointments are linked to authenticated users via userId field
+- Status badges show appointment state (pending/confirmed/completed/cancelled)
+- Error handling with retry functionality for failed queries
+
+### Admin Authentication System
 - Secure admin login with username/password authentication
 - Bcrypt password hashing for secure credential storage
 - Admin credentials: username `daedadv_mh`, password `AdminAdv112233@`
@@ -138,6 +146,7 @@ The server serves both the API and the built frontend in production. In developm
 - `GET /api/login` - Initiate Replit Auth login flow
 - `GET /api/logout` - Logout from Replit Auth
 - `GET /api/auth/user` - Get current authenticated client user
+- `GET /api/my-appointments` - Get appointments for the logged-in customer
 
 ### File Uploads
 - `POST /api/uploads/request-url` - Get presigned URL for file upload

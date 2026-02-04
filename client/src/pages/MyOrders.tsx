@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
-import { ClipboardList, Calendar, Clock, LogIn, AlertCircle, CheckCircle, XCircle, Loader } from "lucide-react";
+import { ClipboardList, Calendar, Clock, LogIn, AlertCircle, CheckCircle, XCircle, Loader, RefreshCw } from "lucide-react";
 import type { Appointment } from "@shared/schema";
 
 export default function MyOrders() {
@@ -15,9 +15,10 @@ export default function MyOrders() {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const isRTL = i18n.language === "ar" || i18n.language === "he";
 
-  const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
+  const { data: appointments, isLoading: appointmentsLoading, isError, refetch } = useQuery<Appointment[]>({
     queryKey: ["/api/my-appointments"],
     enabled: isAuthenticated,
+    retry: 1,
   });
 
   const getStatusBadge = (status: string) => {
@@ -104,6 +105,19 @@ export default function MyOrders() {
                 </Card>
               ))}
             </div>
+          ) : isError ? (
+            <Card className="text-center">
+              <CardContent className="py-12">
+                <AlertCircle className="h-16 w-16 mx-auto text-destructive mb-4" />
+                <h2 className="text-xl font-semibold mb-2" data-testid="error-message">
+                  {t("common.error")}
+                </h2>
+                <Button size="lg" className="mt-4" onClick={() => refetch()} data-testid="button-retry">
+                  <RefreshCw className="h-5 w-5 me-2" />
+                  {t("common.retry")}
+                </Button>
+              </CardContent>
+            </Card>
           ) : appointments && appointments.length > 0 ? (
             <div className="space-y-4">
               {appointments.map((appointment) => (
