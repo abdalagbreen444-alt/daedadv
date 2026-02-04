@@ -1,9 +1,23 @@
 import { db } from "./db";
-import { appointments, contactRequests } from "@shared/schema";
+import { appointments, contactRequests, adminUsers } from "@shared/schema";
 import { sql } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 export async function seedDatabase() {
   try {
+    // Always ensure admin user exists
+    const existingAdmin = await db.select().from(adminUsers).limit(1);
+    if (existingAdmin.length === 0) {
+      console.log("Creating admin user...");
+      const hashedPassword = await bcrypt.hash("daedADV2323", 10);
+      await db.insert(adminUsers).values({
+        id: "b44b68d5-35ee-4cde-adea-83bdf973980f",
+        username: "daedadv_mh",
+        password: hashedPassword
+      });
+      console.log("Admin user created successfully!");
+    }
+
     const existingAppointments = await db.select().from(appointments).limit(1);
     if (existingAppointments.length > 0) {
       console.log("Database already seeded, skipping...");
