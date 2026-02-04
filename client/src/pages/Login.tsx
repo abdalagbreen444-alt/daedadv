@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { MathCaptcha } from "@/components/MathCaptcha";
 import { Eye, EyeOff, LogIn, Loader2 } from "lucide-react";
 
 export default function Login() {
@@ -21,6 +22,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [captchaValid, setCaptchaValid] = useState(false);
 
   const loginMutation = useMutation({
     mutationFn: async (data: { username: string; password: string; rememberMe: boolean }) => {
@@ -122,10 +124,12 @@ export default function Login() {
               </Label>
             </div>
 
+            <MathCaptcha onVerify={setCaptchaValid} isRTL={isRTL} />
+
             <Button
               type="submit"
               className="w-full"
-              disabled={loginMutation.isPending}
+              disabled={loginMutation.isPending || !captchaValid}
               data-testid="button-login"
             >
               {loginMutation.isPending ? (

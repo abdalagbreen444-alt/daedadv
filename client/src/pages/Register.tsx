@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { MathCaptcha } from "@/components/MathCaptcha";
 import { Eye, EyeOff, UserPlus, Loader2 } from "lucide-react";
 
 export default function Register() {
@@ -22,6 +23,7 @@ export default function Register() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [captchaValid, setCaptchaValid] = useState(false);
 
   const registerMutation = useMutation({
     mutationFn: async (data: { username: string; password: string; phone: string; fullName?: string; email?: string }) => {
@@ -166,10 +168,12 @@ export default function Register() {
               />
             </div>
 
+            <MathCaptcha onVerify={setCaptchaValid} isRTL={isRTL} />
+
             <Button
               type="submit"
               className="w-full"
-              disabled={registerMutation.isPending}
+              disabled={registerMutation.isPending || !captchaValid}
               data-testid="button-register"
             >
               {registerMutation.isPending ? (

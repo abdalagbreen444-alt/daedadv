@@ -186,6 +186,16 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/appointments/:id", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteAppointment(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting appointment:", error);
+      res.status(500).json({ error: "Failed to delete appointment" });
+    }
+  });
+
   app.post("/api/contact", async (req, res) => {
     try {
       const validatedData = insertContactRequestSchema.parse(req.body);
@@ -243,6 +253,16 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error updating contact:", error);
       res.status(500).json({ error: "Failed to update contact" });
+    }
+  });
+
+  app.delete("/api/contact/:id", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteContactRequest(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting contact:", error);
+      res.status(500).json({ error: "Failed to delete contact" });
     }
   });
 

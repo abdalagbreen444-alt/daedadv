@@ -28,12 +28,14 @@ export interface IStorage {
   getAppointment(id: string): Promise<Appointment | undefined>;
   getAppointmentsByUserId(userId: string): Promise<Appointment[]>;
   updateAppointmentStatus(id: string, status: string): Promise<Appointment | undefined>;
+  deleteAppointment(id: string): Promise<boolean>;
   
   createContactRequest(contact: InsertContactRequest): Promise<ContactRequest>;
   getContactRequests(): Promise<ContactRequest[]>;
   getContactRequest(id: string): Promise<ContactRequest | undefined>;
   updateContactRequestStatus(id: string, status: string): Promise<ContactRequest | undefined>;
   updateContactRequestReply(id: string, adminReply: string): Promise<ContactRequest | undefined>;
+  deleteContactRequest(id: string): Promise<boolean>;
   
   createAvailableSlot(slot: InsertAvailableSlot): Promise<AvailableSlot>;
   getAvailableSlots(): Promise<AvailableSlot[]>;
@@ -93,6 +95,11 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
+  async deleteAppointment(id: string): Promise<boolean> {
+    await db.delete(appointments).where(eq(appointments.id, id));
+    return true;
+  }
+
   async createContactRequest(contact: InsertContactRequest): Promise<ContactRequest> {
     const [newContact] = await db.insert(contactRequests).values(contact).returning();
     return newContact;
@@ -123,6 +130,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(contactRequests.id, id))
       .returning();
     return updated || undefined;
+  }
+
+  async deleteContactRequest(id: string): Promise<boolean> {
+    await db.delete(contactRequests).where(eq(contactRequests.id, id));
+    return true;
   }
 
   async createAvailableSlot(slot: InsertAvailableSlot): Promise<AvailableSlot> {

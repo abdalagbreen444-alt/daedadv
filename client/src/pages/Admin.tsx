@@ -198,6 +198,28 @@ export default function Admin() {
     },
   });
 
+  const deleteAppointment = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("DELETE", `/api/appointments/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      toast({ title: t("admin.appointmentDeleted") || "تم حذف الحجز" });
+    },
+  });
+
+  const deleteContact = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("DELETE", `/api/contact/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/contact"] });
+      toast({ title: t("admin.contactDeleted") || "تم حذف الرسالة" });
+    },
+  });
+
   const handleTimeToggle = (time: string) => {
     setSelectedTimes(prev => 
       prev.includes(time) 
@@ -466,6 +488,15 @@ export default function Admin() {
                                     <Paperclip className="h-4 w-4" />
                                   </Button>
                                 )}
+                                <Button 
+                                  variant="ghost" 
+                                  size="icon" 
+                                  onClick={() => deleteAppointment.mutate(appointment.id)}
+                                  className="text-destructive hover:text-destructive"
+                                  data-testid={`delete-appointment-${appointment.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
                               </div>
                             </TableCell>
                           </TableRow>
@@ -594,6 +625,16 @@ export default function Admin() {
                                     {t("admin.reply")}
                                   </Button>
                                 )}
+                                <Button 
+                                  size="sm"
+                                  variant="ghost" 
+                                  onClick={() => deleteContact.mutate(contact.id)}
+                                  className="text-destructive hover:text-destructive"
+                                  data-testid={`delete-contact-${contact.id}`}
+                                >
+                                  <Trash2 className="h-3 w-3 me-1" />
+                                  {t("admin.deleteSlot")}
+                                </Button>
                               </div>
                             </TableCell>
                           </TableRow>
