@@ -147,6 +147,13 @@ export default function ForgotPassword() {
 
   const handleRequestReset = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captchaValid) {
+      toast({
+        title: t("auth.captchaRequired"),
+        variant: "destructive",
+      });
+      return;
+    }
     requestResetMutation.mutate({ phone });
   };
 

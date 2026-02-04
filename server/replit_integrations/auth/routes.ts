@@ -261,32 +261,31 @@ export function registerAuthRoutes(app: Express): void {
       }
 
       const user = await authStorage.getUserByPhone(phone);
-      if (!user) {
-        return res.status(404).json({ error: "PHONE_NOT_FOUND" });
+      
+      if (user) {
+        await authStorage.invalidatePreviousCodes(phone, 'password_reset');
+        
+        const code = generateVerificationCode();
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+        
+        await authStorage.createVerificationCode({
+          phone,
+          code,
+          type: 'password_reset',
+          expiresAt,
+        });
+
+        try {
+          await sendVerificationSMS(phone, code);
+        } catch (smsError) {
+          console.error("SMS send error:", smsError);
+        }
       }
 
-      await authStorage.invalidatePreviousCodes(phone, 'password_reset');
-      
-      const code = generateVerificationCode();
-      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-      
-      await authStorage.createVerificationCode({
-        phone,
-        code,
-        type: 'password_reset',
-        expiresAt,
-      });
-
-      const smsSent = await sendVerificationSMS(phone, code);
-      
-      if (!smsSent) {
-        return res.status(500).json({ error: "SMS_FAILED" });
-      }
-
-      res.json({ success: true, message: "Reset code sent" });
+      res.json({ success: true, message: "If this phone number is registered, you will receive a reset code" });
     } catch (error) {
-      console.error("Error sending reset code:", error);
-      res.status(500).json({ error: "Failed to send reset code" });
+      console.error("Error processing reset request:", error);
+      res.json({ success: true, message: "If this phone number is registered, you will receive a reset code" });
     }
   });
 

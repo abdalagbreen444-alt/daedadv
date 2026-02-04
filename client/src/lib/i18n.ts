@@ -263,6 +263,7 @@ const resources = {
         currentPasswordPlaceholder: "أدخل كلمة المرور الحالية",
         passwordChanged: "تم تغيير كلمة المرور بنجاح",
         wrongPassword: "كلمة المرور الحالية غير صحيحة",
+        captchaRequired: "يرجى حل مسألة الأمان أولاً",
         profile: "الملف الشخصي"
       }
     }
@@ -523,6 +524,7 @@ const resources = {
         currentPasswordPlaceholder: "הזן סיסמה נוכחית",
         passwordChanged: "הסיסמה שונתה בהצלחה",
         wrongPassword: "הסיסמה הנוכחית שגויה",
+        captchaRequired: "אנא פתור את חידת האבטחה תחילה",
         profile: "פרופיל"
       }
     }
@@ -783,6 +785,7 @@ const resources = {
         currentPasswordPlaceholder: "Enter current password",
         passwordChanged: "Password changed successfully",
         wrongPassword: "Current password is incorrect",
+        captchaRequired: "Please solve the security challenge first",
         profile: "Profile"
       }
     }
