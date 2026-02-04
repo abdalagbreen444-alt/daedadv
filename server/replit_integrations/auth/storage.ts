@@ -7,6 +7,7 @@ export interface IAuthStorage {
   getUserByPhone(phone: string): Promise<User | undefined>;
   createUser(user: UpsertUser): Promise<User>;
   updateUserVerified(id: string, isVerified: boolean): Promise<User | undefined>;
+  updateUserPassword(id: string, hashedPassword: string): Promise<User | undefined>;
   createVerificationCode(data: InsertVerificationCode): Promise<VerificationCode>;
   getValidVerificationCode(phone: string, code: string, type: string): Promise<VerificationCode | undefined>;
   markVerificationCodeUsed(id: string): Promise<void>;
@@ -36,6 +37,15 @@ class AuthStorage implements IAuthStorage {
     const [user] = await db
       .update(users)
       .set({ isVerified, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async updateUserPassword(id: string, hashedPassword: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ password: hashedPassword, updatedAt: new Date() })
       .where(eq(users.id, id))
       .returning();
     return user;

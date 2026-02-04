@@ -15,6 +15,7 @@ import Booking from "@/pages/Booking";
 import MyOrders from "@/pages/MyOrders";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
+import ForgotPassword from "@/pages/ForgotPassword";
 import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 import backgroundImg from "./assets/background.png";
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/my-orders" component={MyOrders} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
+      <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>

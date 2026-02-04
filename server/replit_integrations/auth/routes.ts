@@ -223,7 +223,7 @@ export function registerAuthRoutes(app: Express): void {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
 
-      if (type !== 'registration' && type !== 'login') {
+      if (type !== 'registration' && type !== 'login' && type !== 'password_reset') {
         return res.status(400).json({ error: "INVALID_TYPE" });
       }
 
@@ -249,6 +249,133 @@ export function registerAuthRoutes(app: Express): void {
     } catch (error) {
       console.error("Error resending code:", error);
       res.status(500).json({ error: "Failed to resend code" });
+    }
+  });
+
+  app.post("/api/client/forgot-password", async (req, res) => {
+    try {
+      const { phone } = req.body;
+      
+      if (!phone) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+
+      const user = await authStorage.getUserByPhone(phone);
+      if (!user) {
+        return res.status(404).json({ error: "PHONE_NOT_FOUND" });
+      }
+
+      await authStorage.invalidatePreviousCodes(phone, 'password_reset');
+      
+      const code = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      
+      await authStorage.createVerificationCode({
+        phone,
+        code,
+        type: 'password_reset',
+        expiresAt,
+      });
+
+      const smsSent = await sendVerificationSMS(phone, code);
+      
+      if (!smsSent) {
+        return res.status(500).json({ error: "SMS_FAILED" });
+      }
+
+      res.json({ success: true, message: "Reset code sent" });
+    } catch (error) {
+      console.error("Error sending reset code:", error);
+      res.status(500).json({ error: "Failed to send reset code" });
+    }
+  });
+
+  app.post("/api/client/verify-reset-code", async (req, res) => {
+    try {
+      const { phone, code } = req.body;
+      
+      if (!phone || !code) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+
+      const verificationCode = await authStorage.getValidVerificationCode(phone, code, 'password_reset');
+      
+      if (!verificationCode) {
+        return res.status(400).json({ error: "INVALID_CODE" });
+      }
+
+      res.json({ success: true, message: "Code verified" });
+    } catch (error) {
+      console.error("Error verifying reset code:", error);
+      res.status(500).json({ error: "Verification failed" });
+    }
+  });
+
+  app.post("/api/client/reset-password", async (req, res) => {
+    try {
+      const { phone, code, newPassword } = req.body;
+      
+      if (!phone || !code || !newPassword) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ error: "PASSWORD_TOO_SHORT" });
+      }
+
+      const verificationCode = await authStorage.getValidVerificationCode(phone, code, 'password_reset');
+      
+      if (!verificationCode) {
+        return res.status(400).json({ error: "INVALID_CODE" });
+      }
+
+      await authStorage.markVerificationCodeUsed(verificationCode.id);
+      
+      const user = await authStorage.getUserByPhone(phone);
+      if (!user) {
+        return res.status(404).json({ error: "USER_NOT_FOUND" });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await authStorage.updateUserPassword(user.id, hashedPassword);
+
+      res.json({ success: true, message: "Password reset successfully" });
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      res.status(500).json({ error: "Failed to reset password" });
+    }
+  });
+
+  app.post("/api/client/change-password", isAuthenticated, async (req: any, res) => {
+    try {
+      const clientId = (req.session as any)?.clientId;
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ error: "PASSWORD_TOO_SHORT" });
+      }
+
+      const user = await authStorage.getUser(clientId);
+      if (!user) {
+        return res.status(404).json({ error: "USER_NOT_FOUND" });
+      }
+
+      const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "WRONG_PASSWORD" });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await authStorage.updateUserPassword(user.id, hashedPassword);
+
+      res.json({ success: true, message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ error: "Failed to change password" });
     }
   });
 

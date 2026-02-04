@@ -244,7 +244,26 @@ const resources = {
         otpSent: "تم إرسال رمز الدخول",
         otpSentTo: "أدخل الرمز المرسل إلى",
         enterOtp: "إدخال رمز الدخول",
-        otpCode: "رمز الدخول"
+        otpCode: "رمز الدخول",
+        forgotPassword: "نسيت كلمة المرور؟",
+        forgotPasswordTitle: "استعادة كلمة المرور",
+        forgotPasswordDesc: "أدخل رقم هاتفك لاستلام رمز إعادة تعيين كلمة المرور",
+        sendResetCode: "إرسال رمز الاستعادة",
+        resetPassword: "إعادة تعيين كلمة المرور",
+        newPassword: "كلمة المرور الجديدة",
+        newPasswordPlaceholder: "أدخل كلمة المرور الجديدة",
+        confirmPassword: "تأكيد كلمة المرور",
+        confirmPasswordPlaceholder: "أعد إدخال كلمة المرور",
+        passwordMismatch: "كلمات المرور غير متطابقة",
+        resetSuccess: "تم تغيير كلمة المرور بنجاح",
+        resetFailed: "فشل إعادة تعيين كلمة المرور",
+        phoneNotFound: "رقم الهاتف غير مسجل",
+        changePassword: "تغيير كلمة المرور",
+        currentPassword: "كلمة المرور الحالية",
+        currentPasswordPlaceholder: "أدخل كلمة المرور الحالية",
+        passwordChanged: "تم تغيير كلمة المرور بنجاح",
+        wrongPassword: "كلمة المرور الحالية غير صحيحة",
+        profile: "الملف الشخصي"
       }
     }
   },
@@ -485,7 +504,26 @@ const resources = {
         otpSent: "קוד הכניסה נשלח",
         otpSentTo: "הזן את הקוד שנשלח אל",
         enterOtp: "הזן קוד כניסה",
-        otpCode: "קוד כניסה"
+        otpCode: "קוד כניסה",
+        forgotPassword: "שכחת סיסמה?",
+        forgotPasswordTitle: "שחזור סיסמה",
+        forgotPasswordDesc: "הזן את מספר הטלפון שלך לקבלת קוד איפוס הסיסמה",
+        sendResetCode: "שלח קוד שחזור",
+        resetPassword: "איפוס סיסמה",
+        newPassword: "סיסמה חדשה",
+        newPasswordPlaceholder: "הזן סיסמה חדשה",
+        confirmPassword: "אימות סיסמה",
+        confirmPasswordPlaceholder: "הזן שוב את הסיסמה",
+        passwordMismatch: "הסיסמאות אינן תואמות",
+        resetSuccess: "הסיסמה שונתה בהצלחה",
+        resetFailed: "איפוס הסיסמה נכשל",
+        phoneNotFound: "מספר הטלפון לא רשום במערכת",
+        changePassword: "שינוי סיסמה",
+        currentPassword: "סיסמה נוכחית",
+        currentPasswordPlaceholder: "הזן סיסמה נוכחית",
+        passwordChanged: "הסיסמה שונתה בהצלחה",
+        wrongPassword: "הסיסמה הנוכחית שגויה",
+        profile: "פרופיל"
       }
     }
   },
@@ -726,7 +764,26 @@ const resources = {
         otpSent: "Login code sent",
         otpSentTo: "Enter the code sent to",
         enterOtp: "Enter Login Code",
-        otpCode: "Login Code"
+        otpCode: "Login Code",
+        forgotPassword: "Forgot password?",
+        forgotPasswordTitle: "Reset Password",
+        forgotPasswordDesc: "Enter your phone number to receive a password reset code",
+        sendResetCode: "Send Reset Code",
+        resetPassword: "Reset Password",
+        newPassword: "New Password",
+        newPasswordPlaceholder: "Enter new password",
+        confirmPassword: "Confirm Password",
+        confirmPasswordPlaceholder: "Re-enter password",
+        passwordMismatch: "Passwords do not match",
+        resetSuccess: "Password changed successfully",
+        resetFailed: "Failed to reset password",
+        phoneNotFound: "Phone number not registered",
+        changePassword: "Change Password",
+        currentPassword: "Current Password",
+        currentPasswordPlaceholder: "Enter current password",
+        passwordChanged: "Password changed successfully",
+        wrongPassword: "Current password is incorrect",
+        profile: "Profile"
       }
     }
   }

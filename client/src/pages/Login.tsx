@@ -295,6 +295,12 @@ export default function Login() {
             </Button>
 
             <div className="text-center text-sm">
+              <Link href="/forgot-password" className="text-primary hover:underline" data-testid="link-forgot-password">
+                {t("auth.forgotPassword")}
+              </Link>
+            </div>
+
+            <div className="text-center text-sm">
               <span className="text-muted-foreground">{t("auth.noAccount")} </span>
               <Link href="/register" className="text-primary hover:underline" data-testid="link-register">
                 {t("auth.createAccount")}

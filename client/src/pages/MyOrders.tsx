@@ -1,15 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { ClipboardList, Calendar, Clock, LogIn, AlertCircle, CheckCircle, XCircle, Loader, RefreshCw } from "lucide-react";
+import { ClipboardList, Calendar, Clock, LogIn, AlertCircle, CheckCircle, XCircle, Loader, RefreshCw, KeyRound, Eye, EyeOff, User } from "lucide-react";
 import type { Appointment } from "@shared/schema";
 
 export default function MyOrders() {
@@ -18,6 +20,70 @@ export default function MyOrders() {
   const { toast } = useToast();
   const isRTL = i18n.language === "ar" || i18n.language === "he";
   const previousStatusesRef = useRef<Map<string, string>>(new Map());
+  
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const changePasswordMutation = useMutation({
+    mutationFn: async (data: { currentPassword: string; newPassword: string }) => {
+      const response = await fetch("/api/client/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to change password");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: t("auth.passwordChanged"),
+        variant: "default",
+      });
+      setShowChangePassword(false);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    },
+    onError: (error: Error) => {
+      let errorMessage = t("auth.resetFailed");
+      if (error.message === "WRONG_PASSWORD") {
+        errorMessage = t("auth.wrongPassword");
+      } else if (error.message === "PASSWORD_TOO_SHORT") {
+        errorMessage = t("auth.passwordTooShort");
+      }
+      toast({
+        title: t("auth.resetFailed"),
+        description: errorMessage,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword !== confirmPassword) {
+      toast({
+        title: t("auth.passwordMismatch"),
+        variant: "destructive",
+      });
+      return;
+    }
+    if (newPassword.length < 6) {
+      toast({
+        title: t("auth.passwordTooShort"),
+        variant: "destructive",
+      });
+      return;
+    }
+    changePasswordMutation.mutate({ currentPassword, newPassword });
+  };
 
   const { data: appointments, isLoading: appointmentsLoading, isError, refetch } = useQuery<Appointment[]>({
     queryKey: ["/api/my-appointments"],
@@ -130,7 +196,117 @@ export default function MyOrders() {
                 </a>
               </CardContent>
             </Card>
-          ) : appointmentsLoading ? (
+          ) : (
+            <>
+              <Card className="mb-6">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <User className="h-5 w-5" />
+                    {t("auth.profile")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p className="font-medium">{user?.firstName} {user?.lastName}</p>
+                      <p className="text-sm text-muted-foreground">{user?.phone}</p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowChangePassword(!showChangePassword)}
+                      data-testid="button-toggle-change-password"
+                    >
+                      <KeyRound className="h-4 w-4 me-2" />
+                      {t("auth.changePassword")}
+                    </Button>
+                  </div>
+                  
+                  {showChangePassword && (
+                    <form onSubmit={handleChangePassword} className="mt-6 space-y-4 border-t pt-6">
+                      <div className="space-y-2">
+                        <Label htmlFor="currentPassword">{t("auth.currentPassword")}</Label>
+                        <div className="relative">
+                          <Input
+                            id="currentPassword"
+                            type={showPassword ? "text" : "password"}
+                            placeholder={t("auth.currentPasswordPlaceholder")}
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            required
+                            data-testid="input-current-password"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute top-0 end-0 h-full px-3"
+                            onClick={() => setShowPassword(!showPassword)}
+                          >
+                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="newPassword">{t("auth.newPassword")}</Label>
+                        <Input
+                          id="newPassword"
+                          type={showPassword ? "text" : "password"}
+                          placeholder={t("auth.newPasswordPlaceholder")}
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          required
+                          data-testid="input-new-password"
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="confirmPassword">{t("auth.confirmPassword")}</Label>
+                        <Input
+                          id="confirmPassword"
+                          type={showPassword ? "text" : "password"}
+                          placeholder={t("auth.confirmPasswordPlaceholder")}
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          required
+                          data-testid="input-confirm-password"
+                        />
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button
+                          type="submit"
+                          disabled={changePasswordMutation.isPending}
+                          data-testid="button-save-password"
+                        >
+                          {changePasswordMutation.isPending ? (
+                            <Loader className="h-4 w-4 animate-spin" />
+                          ) : (
+                            t("auth.changePassword")
+                          )}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setShowChangePassword(false);
+                            setCurrentPassword("");
+                            setNewPassword("");
+                            setConfirmPassword("");
+                          }}
+                          data-testid="button-cancel-change-password"
+                        >
+                          {t("auth.back")}
+                        </Button>
+                      </div>
+                    </form>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          )}
+
+          {isAuthenticated && appointmentsLoading ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
                 <Card key={i}>
@@ -142,7 +318,7 @@ export default function MyOrders() {
                 </Card>
               ))}
             </div>
-          ) : isError ? (
+          ) : isAuthenticated && isError ? (
             <Card className="text-center">
               <CardContent className="py-12">
                 <AlertCircle className="h-16 w-16 mx-auto text-destructive mb-4" />
@@ -155,7 +331,7 @@ export default function MyOrders() {
                 </Button>
               </CardContent>
             </Card>
-          ) : appointments && appointments.length > 0 ? (
+          ) : isAuthenticated && appointments && appointments.length > 0 ? (
             <div className="space-y-4">
               {appointments.map((appointment) => (
                 <Card key={appointment.id} data-testid={`appointment-card-${appointment.id}`}>
@@ -189,7 +365,7 @@ export default function MyOrders() {
                 </Card>
               ))}
             </div>
-          ) : (
+          ) : isAuthenticated && (!appointments || appointments.length === 0) ? (
             <Card className="text-center">
               <CardContent className="py-12">
                 <ClipboardList className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
@@ -203,7 +379,7 @@ export default function MyOrders() {
                 </Link>
               </CardContent>
             </Card>
-          )}
+          ) : null}
         </div>
       </div>
     </>
