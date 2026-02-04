@@ -1,13 +1,15 @@
+import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
+import { Badge } from "@/components/ui/badge";
 import { SEO } from "@/components/SEO";
 import {
   Form,
@@ -32,9 +34,10 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { format } from "date-fns";
-import { CalendarIcon, CheckCircle, Clock, Loader2 } from "lucide-react";
+import { CalendarIcon, CheckCircle, Clock, Loader2, Upload, X, File } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { insertAppointmentSchema } from "@shared/schema";
+import type { AvailableSlot } from "@shared/schema";
 
 const bookingSchema = insertAppointmentSchema.pick({
   fullName: true,
@@ -53,6 +56,9 @@ type BookingFormData = z.infer<typeof bookingSchema>;
 export default function Booking() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<{ name: string; id: string }[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<BookingFormData>({
     resolver: zodResolver(bookingSchema),
@@ -67,9 +73,73 @@ export default function Booking() {
     },
   });
 
+  const selectedDate = form.watch("preferredDate");
+
+  const availableSlotsQuery = useQuery<AvailableSlot[]>({
+    queryKey: ["/api/available-slots/active"],
+  });
+
+  const availableSlots = availableSlotsQuery.data || [];
+  const availableDates = availableSlots.map(slot => slot.date);
+
+  const getTimeSlotsForDate = (date: string) => {
+    const slot = availableSlots.find(s => s.date === date);
+    return slot?.timeSlots || [];
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setIsUploading(true);
+    try {
+      for (const file of Array.from(files)) {
+        const urlResponse = await fetch("/api/uploads/request-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: file.name,
+            size: file.size,
+            contentType: file.type,
+          }),
+        });
+        
+        if (!urlResponse.ok) throw new Error("Failed to get upload URL");
+        
+        const { uploadURL, objectPath } = await urlResponse.json();
+        
+        const uploadResponse = await fetch(uploadURL, {
+          method: "PUT",
+          headers: { "Content-Type": file.type },
+          body: file,
+        });
+        
+        if (uploadResponse.ok) {
+          setUploadedFiles(prev => [...prev, { name: file.name, id: objectPath }]);
+        }
+      }
+      toast({ title: t("booking.filesUploaded") });
+    } catch (error) {
+      toast({ title: t("common.error"), variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const removeFile = (id: string) => {
+    setUploadedFiles(prev => prev.filter(f => f.id !== id));
+  };
+
   const mutation = useMutation({
     mutationFn: async (data: BookingFormData) => {
-      const response = await apiRequest("POST", "/api/appointments", data);
+      const payload = {
+        ...data,
+        attachments: uploadedFiles.map(f => f.id),
+      };
+      const response = await apiRequest("POST", "/api/appointments", payload);
       return response.json();
     },
     onSuccess: () => {
@@ -78,6 +148,7 @@ export default function Booking() {
         duration: 5000,
       });
       form.reset();
+      setUploadedFiles([]);
     },
     onError: () => {
       toast({
@@ -100,10 +171,12 @@ export default function Booking() {
     { value: "accidents", label: t("services.accidents.title") },
   ];
 
-  const timeSlots = [
-    "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
-    "12:00", "12:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"
-  ];
+  const isDateAvailable = (date: Date) => {
+    const dateStr = format(date, "yyyy-MM-dd");
+    return availableDates.includes(dateStr);
+  };
+
+  const timeSlotsForSelectedDate = selectedDate ? getTimeSlotsForDate(selectedDate) : [];
 
   if (mutation.isSuccess) {
     return (
@@ -148,135 +221,79 @@ export default function Booking() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="fullName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("booking.fullName")}</FormLabel>
-                      <FormControl>
-                        <Input {...field} data-testid="input-booking-name" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {availableSlotsQuery.isLoading ? (
+              <div className="py-8 text-center text-muted-foreground">
+                <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+                {t("common.loading")}
+              </div>
+            ) : availableSlots.length === 0 ? (
+              <div className="py-8 text-center text-muted-foreground">
+                <CalendarIcon className="h-12 w-12 mx-auto mb-4 text-gold" />
+                <p>{t("booking.noSlotsAvailable")}</p>
+              </div>
+            ) : (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                   <FormField
                     control={form.control}
-                    name="phone"
+                    name="fullName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("booking.phone")}</FormLabel>
+                        <FormLabel>{t("booking.fullName")}</FormLabel>
                         <FormControl>
-                          <Input {...field} type="tel" data-testid="input-booking-phone" />
+                          <Input {...field} data-testid="input-booking-name" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("booking.phone")}</FormLabel>
+                          <FormControl>
+                            <Input {...field} type="tel" data-testid="input-booking-phone" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("booking.email")}</FormLabel>
+                          <FormControl>
+                            <Input {...field} type="email" data-testid="input-booking-email" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
                   <FormField
                     control={form.control}
-                    name="email"
+                    name="serviceType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("booking.email")}</FormLabel>
-                        <FormControl>
-                          <Input {...field} type="email" data-testid="input-booking-email" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="serviceType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("booking.serviceType")}</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-booking-service">
-                            <SelectValue placeholder={t("booking.selectService")} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {services.map((service) => (
-                            <SelectItem key={service.value} value={service.value}>
-                              {service.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="preferredDate"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col">
-                        <FormLabel>{t("booking.preferredDate")}</FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                className={cn(
-                                  "w-full justify-start text-left font-normal",
-                                  !field.value && "text-muted-foreground"
-                                )}
-                                data-testid="button-booking-date"
-                              >
-                                <CalendarIcon className="me-2 h-4 w-4" />
-                                {field.value || t("booking.preferredDate")}
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                              mode="single"
-                              selected={field.value ? new Date(field.value) : undefined}
-                              onSelect={(date) => {
-                                if (date) {
-                                  field.onChange(format(date, "yyyy-MM-dd"));
-                                }
-                              }}
-                              disabled={(date) => date < new Date()}
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="preferredTime"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("booking.preferredTime")}</FormLabel>
+                        <FormLabel>{t("booking.serviceType")}</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger data-testid="select-booking-time">
-                              <SelectValue placeholder={t("booking.selectTime")} />
+                            <SelectTrigger data-testid="select-booking-service">
+                              <SelectValue placeholder={t("booking.selectService")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {timeSlots.map((time) => (
-                              <SelectItem key={time} value={time}>
-                                {time}
+                            {services.map((service) => (
+                              <SelectItem key={service.value} value={service.value}>
+                                {service.label}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -285,41 +302,165 @@ export default function Booking() {
                       </FormItem>
                     )}
                   />
-                </div>
 
-                <FormField
-                  control={form.control}
-                  name="notes"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("booking.notes")}</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          {...field} 
-                          rows={4}
-                          data-testid="textarea-booking-notes"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="preferredDate"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>{t("booking.preferredDate")}</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  className={cn(
+                                    "w-full justify-start text-start font-normal",
+                                    !field.value && "text-muted-foreground"
+                                  )}
+                                  data-testid="button-booking-date"
+                                >
+                                  <CalendarIcon className="me-2 h-4 w-4" />
+                                  {field.value || t("booking.preferredDate")}
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <Calendar
+                                mode="single"
+                                selected={field.value ? new Date(field.value) : undefined}
+                                onSelect={(date) => {
+                                  if (date) {
+                                    field.onChange(format(date, "yyyy-MM-dd"));
+                                    form.setValue("preferredTime", "");
+                                  }
+                                }}
+                                disabled={(date) => {
+                                  const today = new Date();
+                                  today.setHours(0, 0, 0, 0);
+                                  return date < today || !isDateAvailable(date);
+                                }}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  size="lg"
-                  disabled={mutation.isPending}
-                  data-testid="button-booking-submit"
-                >
-                  {mutation.isPending ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  ) : (
-                    t("booking.submit")
-                  )}
-                </Button>
-              </form>
-            </Form>
+                    <FormField
+                      control={form.control}
+                      name="preferredTime"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("booking.preferredTime")}</FormLabel>
+                          <Select 
+                            onValueChange={field.onChange} 
+                            value={field.value}
+                            disabled={!selectedDate || timeSlotsForSelectedDate.length === 0}
+                          >
+                            <FormControl>
+                              <SelectTrigger data-testid="select-booking-time">
+                                <SelectValue placeholder={t("booking.selectTime")} />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {timeSlotsForSelectedDate.map((time) => (
+                                <SelectItem key={time} value={time}>
+                                  {time}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="notes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("booking.notes")}</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            {...field} 
+                            rows={4}
+                            data-testid="textarea-booking-notes"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="space-y-3">
+                    <FormLabel>{t("booking.attachFiles")}</FormLabel>
+                    <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        multiple
+                        accept="image/*,.pdf,.doc,.docx"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                        id="file-upload"
+                        data-testid="input-file-upload"
+                      />
+                      <label
+                        htmlFor="file-upload"
+                        className="cursor-pointer flex flex-col items-center gap-2"
+                      >
+                        {isUploading ? (
+                          <Loader2 className="h-8 w-8 animate-spin text-gold" />
+                        ) : (
+                          <Upload className="h-8 w-8 text-gold" />
+                        )}
+                        <span className="text-sm text-muted-foreground">
+                          {t("booking.uploadHint")}
+                        </span>
+                      </label>
+                    </div>
+
+                    {uploadedFiles.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {uploadedFiles.map((file) => (
+                          <Badge key={file.id} variant="secondary" className="gap-2 py-1.5">
+                            <File className="h-3 w-3" />
+                            {file.name}
+                            <button
+                              type="button"
+                              onClick={() => removeFile(file.id)}
+                              className="hover-elevate rounded-full"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <Button 
+                    type="submit" 
+                    className="w-full" 
+                    size="lg"
+                    disabled={mutation.isPending}
+                    data-testid="button-booking-submit"
+                  >
+                    {mutation.isPending ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      t("booking.submit")
+                    )}
+                  </Button>
+                </form>
+              </Form>
+            )}
           </CardContent>
         </Card>
       </div>
