@@ -2,27 +2,19 @@ import type { Express } from "express";
 import { authStorage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
 import bcrypt from "bcryptjs";
+import { generateVerificationCode, sendVerificationSMS } from "../../twilio";
 
 export function registerAuthRoutes(app: Express): void {
   app.post("/api/client/register", async (req, res) => {
     try {
-      const { username, password, phone, fullName, email } = req.body;
+      const { phone, password, firstName, lastName } = req.body;
       
-      if (!username || !password || !phone) {
+      if (!phone || !password || !firstName || !lastName) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
-      }
-
-      if (username.length < 3) {
-        return res.status(400).json({ error: "USERNAME_TOO_SHORT" });
       }
 
       if (password.length < 6) {
         return res.status(400).json({ error: "PASSWORD_TOO_SHORT" });
-      }
-
-      const existingUsername = await authStorage.getUserByUsername(username);
-      if (existingUsername) {
-        return res.status(400).json({ error: "USERNAME_EXISTS" });
       }
 
       const existingPhone = await authStorage.getUserByPhone(phone);
@@ -33,35 +25,36 @@ export function registerAuthRoutes(app: Express): void {
       const hashedPassword = await bcrypt.hash(password, 10);
       
       const user = await authStorage.createUser({
-        username,
-        password: hashedPassword,
         phone,
-        fullName: fullName || null,
-        email: email || null,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        isVerified: false,
       });
 
-      req.session.regenerate((err) => {
-        if (err) {
-          console.error("Session regeneration failed:", err);
-          return res.status(500).json({ error: "Registration failed" });
-        }
-        (req.session as any).clientId = user.id;
-        
-        req.session.save((saveErr) => {
-          if (saveErr) {
-            console.error("Session save failed:", saveErr);
-            return res.status(500).json({ error: "Registration failed" });
-          }
-          res.status(201).json({ 
-            success: true, 
-            user: { 
-              id: user.id, 
-              username: user.username, 
-              phone: user.phone,
-              fullName: user.fullName 
-            } 
-          });
-        });
+      await authStorage.invalidatePreviousCodes(phone, 'registration');
+      
+      const code = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      
+      await authStorage.createVerificationCode({
+        phone,
+        code,
+        type: 'registration',
+        expiresAt,
+      });
+
+      const smsSent = await sendVerificationSMS(phone, code);
+      
+      if (!smsSent) {
+        return res.status(500).json({ error: "SMS_FAILED" });
+      }
+
+      res.status(201).json({ 
+        success: true, 
+        message: "Verification code sent",
+        userId: user.id,
+        requiresVerification: true
       });
     } catch (error) {
       console.error("Error during client registration:", error);
@@ -69,22 +62,124 @@ export function registerAuthRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/client/login", async (req, res) => {
+  app.post("/api/client/verify-registration", async (req, res) => {
     try {
-      const { username, password, rememberMe } = req.body;
+      const { phone, code } = req.body;
       
-      if (!username || !password) {
-        return res.status(400).json({ error: "Username and password are required" });
+      if (!phone || !code) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
       }
 
-      const user = await authStorage.getUserByUsername(username);
+      const verificationCode = await authStorage.getValidVerificationCode(phone, code, 'registration');
+      
+      if (!verificationCode) {
+        return res.status(400).json({ error: "INVALID_CODE" });
+      }
+
+      await authStorage.markVerificationCodeUsed(verificationCode.id);
+      
+      const user = await authStorage.getUserByPhone(phone);
       if (!user) {
-        return res.status(401).json({ error: "Invalid credentials" });
+        return res.status(404).json({ error: "USER_NOT_FOUND" });
+      }
+
+      await authStorage.updateUserVerified(user.id, true);
+
+      req.session.regenerate((err) => {
+        if (err) {
+          console.error("Session regeneration failed:", err);
+          return res.status(500).json({ error: "Verification failed" });
+        }
+        (req.session as any).clientId = user.id;
+        
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("Session save failed:", saveErr);
+            return res.status(500).json({ error: "Verification failed" });
+          }
+          res.json({ 
+            success: true, 
+            user: { 
+              id: user.id, 
+              phone: user.phone,
+              firstName: user.firstName,
+              lastName: user.lastName
+            } 
+          });
+        });
+      });
+    } catch (error) {
+      console.error("Error during verification:", error);
+      res.status(500).json({ error: "Verification failed" });
+    }
+  });
+
+  app.post("/api/client/login", async (req, res) => {
+    try {
+      const { phone, password } = req.body;
+      
+      if (!phone || !password) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+
+      const user = await authStorage.getUserByPhone(phone);
+      if (!user) {
+        return res.status(401).json({ error: "INVALID_CREDENTIALS" });
       }
 
       const isValidPassword = await bcrypt.compare(password, user.password);
       if (!isValidPassword) {
-        return res.status(401).json({ error: "Invalid credentials" });
+        return res.status(401).json({ error: "INVALID_CREDENTIALS" });
+      }
+
+      await authStorage.invalidatePreviousCodes(phone, 'login');
+      
+      const code = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      
+      await authStorage.createVerificationCode({
+        phone,
+        code,
+        type: 'login',
+        expiresAt,
+      });
+
+      const smsSent = await sendVerificationSMS(phone, code);
+      
+      if (!smsSent) {
+        return res.status(500).json({ error: "SMS_FAILED" });
+      }
+
+      res.json({ 
+        success: true, 
+        message: "Verification code sent",
+        requiresOTP: true
+      });
+    } catch (error) {
+      console.error("Error during client login:", error);
+      res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  app.post("/api/client/verify-login", async (req, res) => {
+    try {
+      const { phone, code, rememberMe } = req.body;
+      
+      if (!phone || !code) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+
+      const verificationCode = await authStorage.getValidVerificationCode(phone, code, 'login');
+      
+      if (!verificationCode) {
+        return res.status(400).json({ error: "INVALID_CODE" });
+      }
+
+      await authStorage.markVerificationCodeUsed(verificationCode.id);
+      
+      const user = await authStorage.getUserByPhone(phone);
+      if (!user) {
+        return res.status(404).json({ error: "USER_NOT_FOUND" });
       }
 
       req.session.regenerate((err) => {
@@ -107,16 +202,53 @@ export function registerAuthRoutes(app: Express): void {
             success: true, 
             user: { 
               id: user.id, 
-              username: user.username, 
               phone: user.phone,
-              fullName: user.fullName 
+              firstName: user.firstName,
+              lastName: user.lastName
             } 
           });
         });
       });
     } catch (error) {
-      console.error("Error during client login:", error);
-      res.status(500).json({ error: "Login failed" });
+      console.error("Error during login verification:", error);
+      res.status(500).json({ error: "Login verification failed" });
+    }
+  });
+
+  app.post("/api/client/resend-code", async (req, res) => {
+    try {
+      const { phone, type } = req.body;
+      
+      if (!phone || !type) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+
+      if (type !== 'registration' && type !== 'login') {
+        return res.status(400).json({ error: "INVALID_TYPE" });
+      }
+
+      await authStorage.invalidatePreviousCodes(phone, type);
+      
+      const code = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      
+      await authStorage.createVerificationCode({
+        phone,
+        code,
+        type,
+        expiresAt,
+      });
+
+      const smsSent = await sendVerificationSMS(phone, code);
+      
+      if (!smsSent) {
+        return res.status(500).json({ error: "SMS_FAILED" });
+      }
+
+      res.json({ success: true, message: "Verification code resent" });
+    } catch (error) {
+      console.error("Error resending code:", error);
+      res.status(500).json({ error: "Failed to resend code" });
     }
   });
 
@@ -129,9 +261,9 @@ export function registerAuthRoutes(app: Express): void {
       }
       res.json({ 
         id: user.id, 
-        username: user.username, 
         phone: user.phone,
-        fullName: user.fullName 
+        firstName: user.firstName,
+        lastName: user.lastName
       });
     } catch (error) {
       console.error("Error fetching user:", error);
