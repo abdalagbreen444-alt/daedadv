@@ -25,27 +25,33 @@ const resources = {
         subtitle: "نقدم لكم خدمات قانونية متخصصة في مجال المرور",
         trafficViolations: {
           title: "الاعتراض على المخالفات",
-          description: "تقديم اعتراضات قانونية على مخالفات السير والمرور مع متابعة كاملة للقضية"
+          description: "تقديم اعتراضات قانونية على مخالفات السير والمرور مع متابعة كاملة للقضية",
+          features: ["مراجعة المخالفة وتحليلها", "تقديم الاعتراض القانوني", "متابعة القضية حتى النهاية", "تمثيل أمام اللجان"]
         },
         courtRepresentation: {
           title: "التمثيل في المحكمة",
-          description: "تمثيل قانوني احترافي أمام محاكم المرور والقضايا الجنائية المرورية"
+          description: "تمثيل قانوني احترافي أمام محاكم المرور والقضايا الجنائية المرورية",
+          features: ["تمثيل في محكمة المرور", "الترافع في القضايا الجنائية", "إعداد المرافعات القانونية", "التفاوض مع النيابة"]
         },
         legalConsultation: {
           title: "الاستشارات القانونية",
-          description: "استشارات قانونية متخصصة في جميع قضايا المرور والسير"
+          description: "استشارات قانونية متخصصة في جميع قضايا المرور والسير",
+          features: ["استشارة أولية مجانية", "تقييم القضية", "نصائح قانونية متخصصة", "خطة عمل واضحة"]
         },
         mediation: {
           title: "الوساطة القانونية",
-          description: "خدمات الوساطة لحل النزاعات خارج المحكمة بطريقة سريعة وفعالة"
+          description: "خدمات الوساطة لحل النزاعات خارج المحكمة بطريقة سريعة وفعالة",
+          features: ["وساطة بين الأطراف", "حل النزاعات خارج المحكمة", "توفير الوقت والمال", "نتائج مرضية للجميع"]
         },
         licenseIssues: {
           title: "قضايا رخص القيادة",
-          description: "معالجة قضايا سحب الرخصة وإعادتها والتعليق"
+          description: "معالجة قضايا سحب الرخصة وإعادتها والتعليق",
+          features: ["استعادة الرخصة المسحوبة", "الطعن في قرارات التعليق", "تخفيف مدة السحب", "إجراءات إدارية"]
         },
         accidents: {
           title: "حوادث الطرق",
-          description: "تمثيل قانوني في قضايا حوادث الطرق والتعويضات"
+          description: "تمثيل قانوني في قضايا حوادث الطرق والتعويضات",
+          features: ["تمثيل المتضررين", "المطالبة بالتعويضات", "التحقيق في الحادث", "التفاوض مع شركات التأمين"]
         }
       },
       about: {
@@ -90,11 +96,13 @@ const resources = {
           success: "تم إرسال رسالتك بنجاح!"
         },
         info: {
+          office: "المكتب",
           phone: "الهاتف",
-          mobile: "الموبايل",
           location: "الموقع",
           hours: "ساعات العمل",
-          hoursValue: "الأحد - الخميس: 9:00 - 17:00"
+          hoursValue: "الأحد - الخميس: 9:00 - 17:00",
+          call: "اتصال",
+          clickToReveal: "اضغط لإظهار الرقم"
         }
       },
       footer: {
@@ -171,27 +179,33 @@ const resources = {
         subtitle: "אנו מציעים שירותים משפטיים מקצועיים בתחום התעבורה",
         trafficViolations: {
           title: "ערעור על דוחות",
-          description: "הגשת ערעורים משפטיים על דוחות תנועה עם מעקב מלא של התיק"
+          description: "הגשת ערעורים משפטיים על דוחות תנועה עם מעקב מלא של התיק",
+          features: ["בדיקת הדו\"ח וניתוחו", "הגשת ערעור משפטי", "מעקב עד לסיום התיק", "ייצוג בפני ועדות"]
         },
         courtRepresentation: {
           title: "ייצוג בבית משפט",
-          description: "ייצוג משפטי מקצועי בבתי משפט לתעבורה ובתיקים פליליים"
+          description: "ייצוג משפטי מקצועי בבתי משפט לתעבורה ובתיקים פליליים",
+          features: ["ייצוג בבית משפט לתעבורה", "טיעון בתיקים פליליים", "הכנת כתבי טענות", "משא ומתן עם התביעה"]
         },
         legalConsultation: {
           title: "ייעוץ משפטי",
-          description: "ייעוץ משפטי מקצועי בכל נושאי התעבורה"
+          description: "ייעוץ משפטי מקצועי בכל נושאי התעבורה",
+          features: ["ייעוץ ראשוני חינם", "הערכת התיק", "ייעוץ משפטי מקצועי", "תכנית פעולה ברורה"]
         },
         mediation: {
           title: "גישור",
-          description: "שירותי גישור לפתרון סכסוכים מחוץ לבית המשפט"
+          description: "שירותי גישור לפתרון סכסוכים מחוץ לבית המשפט",
+          features: ["גישור בין הצדדים", "פתרון סכסוכים מחוץ לבית המשפט", "חיסכון בזמן ובכסף", "תוצאות משביעות רצון"]
         },
         licenseIssues: {
           title: "עניני רישיון",
-          description: "טיפול בשלילת רישיון, השעיה והחזרת רישיון"
+          description: "טיפול בשלילת רישיון, השעיה והחזרת רישיון",
+          features: ["החזרת רישיון שנשלל", "ערעור על החלטות השעיה", "קיצור תקופת השלילה", "הליכים מנהליים"]
         },
         accidents: {
           title: "תאונות דרכים",
-          description: "ייצוג משפטי בתיקי תאונות דרכים ופיצויים"
+          description: "ייצוג משפטי בתיקי תאונות דרכים ופיצויים",
+          features: ["ייצוג נפגעים", "תביעות פיצויים", "חקירת התאונה", "משא ומתן עם חברות ביטוח"]
         }
       },
       about: {
@@ -236,11 +250,13 @@ const resources = {
           success: "ההודעה נשלחה בהצלחה!"
         },
         info: {
+          office: "משרד",
           phone: "טלפון",
-          mobile: "נייד",
           location: "מיקום",
           hours: "שעות פעילות",
-          hoursValue: "ראשון - חמישי: 9:00 - 17:00"
+          hoursValue: "ראשון - חמישי: 9:00 - 17:00",
+          call: "התקשר",
+          clickToReveal: "לחץ להצגת המספר"
         }
       },
       footer: {
@@ -317,27 +333,33 @@ const resources = {
         subtitle: "We provide specialized legal services in traffic law",
         trafficViolations: {
           title: "Traffic Violation Appeals",
-          description: "Filing legal appeals against traffic violations with full case follow-up"
+          description: "Filing legal appeals against traffic violations with full case follow-up",
+          features: ["Violation review and analysis", "Legal appeal filing", "Case follow-up until resolution", "Committee representation"]
         },
         courtRepresentation: {
           title: "Court Representation",
-          description: "Professional legal representation in traffic courts and criminal traffic cases"
+          description: "Professional legal representation in traffic courts and criminal traffic cases",
+          features: ["Traffic court representation", "Criminal case pleading", "Legal brief preparation", "Prosecution negotiation"]
         },
         legalConsultation: {
           title: "Legal Consultation",
-          description: "Specialized legal consultations in all traffic matters"
+          description: "Specialized legal consultations in all traffic matters",
+          features: ["Free initial consultation", "Case evaluation", "Specialized legal advice", "Clear action plan"]
         },
         mediation: {
           title: "Legal Mediation",
-          description: "Mediation services to resolve disputes outside court quickly and effectively"
+          description: "Mediation services to resolve disputes outside court quickly and effectively",
+          features: ["Party mediation", "Out-of-court dispute resolution", "Time and money savings", "Satisfactory results for all"]
         },
         licenseIssues: {
           title: "License Issues",
-          description: "Handling license revocation, suspension, and reinstatement cases"
+          description: "Handling license revocation, suspension, and reinstatement cases",
+          features: ["License reinstatement", "Suspension appeal", "Revocation period reduction", "Administrative procedures"]
         },
         accidents: {
           title: "Traffic Accidents",
-          description: "Legal representation in traffic accident cases and compensation"
+          description: "Legal representation in traffic accident cases and compensation",
+          features: ["Victim representation", "Compensation claims", "Accident investigation", "Insurance company negotiation"]
         }
       },
       about: {
@@ -382,11 +404,13 @@ const resources = {
           success: "Your message has been sent successfully!"
         },
         info: {
+          office: "Office",
           phone: "Phone",
-          mobile: "Mobile",
           location: "Location",
           hours: "Working Hours",
-          hoursValue: "Sunday - Thursday: 9:00 AM - 5:00 PM"
+          hoursValue: "Sunday - Thursday: 9:00 AM - 5:00 PM",
+          call: "Call",
+          clickToReveal: "Click to reveal number"
         }
       },
       footer: {

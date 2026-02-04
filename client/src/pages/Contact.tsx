@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,12 +23,12 @@ import {
   Phone, 
   MapPin, 
   Clock, 
-  Mail, 
   CheckCircle, 
   Loader2,
-  MessageSquare 
+  MessageSquare,
+  Building
 } from "lucide-react";
-import { SiInstagram, SiWaze } from "react-icons/si";
+import { SiInstagram, SiWaze, SiWhatsapp } from "react-icons/si";
 import { insertContactRequestSchema } from "@shared/schema";
 
 const contactSchema = insertContactRequestSchema.pick({
@@ -45,6 +46,8 @@ type ContactFormData = z.infer<typeof contactSchema>;
 export default function Contact() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const [showOfficePhone, setShowOfficePhone] = useState(false);
+  const [showMobilePhone, setShowMobilePhone] = useState(false);
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -80,33 +83,6 @@ export default function Contact() {
   const onSubmit = (data: ContactFormData) => {
     mutation.mutate(data);
   };
-
-  const contactInfo = [
-    {
-      icon: Phone,
-      label: t("contact.info.phone"),
-      value: "04-8367071",
-      href: "tel:04-8367071"
-    },
-    {
-      icon: Phone,
-      label: t("contact.info.mobile"),
-      value: "050-9292445",
-      href: "tel:050-9292445"
-    },
-    {
-      icon: MapPin,
-      label: t("contact.info.location"),
-      value: "أم الفحم | אום אל-פחם",
-      href: "https://waze.com/ul/hsvbcpcysn"
-    },
-    {
-      icon: Clock,
-      label: t("contact.info.hours"),
-      value: t("contact.info.hoursValue"),
-      href: null
-    }
-  ];
 
   if (mutation.isSuccess) {
     return (
@@ -259,29 +235,87 @@ export default function Contact() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {contactInfo.map((info, index) => (
-                  <div key={index} className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                      <info.icon className="h-6 w-6 text-gold" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">{info.label}</p>
-                      {info.href ? (
-                        <a 
-                          href={info.href}
-                          target={info.href.startsWith("http") ? "_blank" : undefined}
-                          rel={info.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                          className="font-medium hover:text-gold transition-colors"
-                          data-testid={`contact-info-${index}`}
-                        >
-                          {info.value}
-                        </a>
-                      ) : (
-                        <p className="font-medium">{info.value}</p>
-                      )}
-                    </div>
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <Building className="h-6 w-6 text-gold" />
                   </div>
-                ))}
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("contact.info.office")}</p>
+                    {showOfficePhone ? (
+                      <a 
+                        href="tel:04-8367071"
+                        className="font-medium hover:text-gold transition-colors"
+                        data-testid="contact-office-phone"
+                      >
+                        04-8367071
+                      </a>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowOfficePhone(true)}
+                        data-testid="button-reveal-office"
+                      >
+                        {t("contact.info.call")}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <Phone className="h-6 w-6 text-gold" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("contact.info.phone")}</p>
+                    {showMobilePhone ? (
+                      <a 
+                        href="tel:050-9292445"
+                        className="font-medium hover:text-gold transition-colors"
+                        data-testid="contact-mobile-phone"
+                      >
+                        050-9292445
+                      </a>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowMobilePhone(true)}
+                        data-testid="button-reveal-mobile"
+                      >
+                        {t("contact.info.call")}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <MapPin className="h-6 w-6 text-gold" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("contact.info.location")}</p>
+                    <a 
+                      href="https://waze.com/ul/hsvbcpcysn"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium hover:text-gold transition-colors"
+                      data-testid="contact-location"
+                    >
+                      أم الفحم | אום אל-פחם
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <Clock className="h-6 w-6 text-gold" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("contact.info.hours")}</p>
+                    <p className="font-medium">{t("contact.info.hoursValue")}</p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
@@ -292,7 +326,7 @@ export default function Contact() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex gap-4">
+                <div className="flex flex-wrap gap-4">
                   <a 
                     href="https://www.instagram.com/daed_adv"
                     target="_blank"
@@ -302,6 +336,16 @@ export default function Contact() {
                   >
                     <SiInstagram className="h-6 w-6" />
                     <span>@daed_adv</span>
+                  </a>
+                  <a 
+                    href="https://wa.me/9720509292445"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 p-4 rounded-xl bg-secondary hover-elevate transition-colors"
+                    data-testid="contact-whatsapp"
+                  >
+                    <SiWhatsapp className="h-6 w-6 text-green-500" />
+                    <span>WhatsApp</span>
                   </a>
                   <a 
                     href="https://waze.com/ul/hsvbcpcysn"

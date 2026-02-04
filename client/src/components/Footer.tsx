@@ -1,12 +1,16 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
-import { Phone, MapPin, Mail } from "lucide-react";
-import { SiInstagram } from "react-icons/si";
+import { Phone, MapPin, Building } from "lucide-react";
+import { SiInstagram, SiWhatsapp } from "react-icons/si";
+import { Button } from "@/components/ui/button";
 import logoImage from "@assets/image_1770213845881.png";
 
 export function Footer() {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
+  const [showOfficePhone, setShowOfficePhone] = useState(false);
+  const [showMobilePhone, setShowMobilePhone] = useState(false);
 
   return (
     <footer className="bg-card border-t border-border">
@@ -47,22 +51,52 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold text-lg text-gold">{t("footer.contactInfo")}</h3>
             <div className="space-y-3">
-              <a 
-                href="tel:04-8367071" 
-                className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
-                data-testid="footer-phone-office"
-              >
+              <div className="flex items-center gap-3 text-muted-foreground">
+                <Building className="h-4 w-4 text-gold" />
+                <span>{t("contact.info.office")}: </span>
+                {showOfficePhone ? (
+                  <a 
+                    href="tel:04-8367071" 
+                    className="hover:text-foreground transition-colors"
+                    data-testid="footer-phone-office"
+                  >
+                    04-8367071
+                  </a>
+                ) : (
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="p-0 h-auto text-gold"
+                    onClick={() => setShowOfficePhone(true)}
+                    data-testid="footer-reveal-office"
+                  >
+                    {t("contact.info.call")}
+                  </Button>
+                )}
+              </div>
+              <div className="flex items-center gap-3 text-muted-foreground">
                 <Phone className="h-4 w-4 text-gold" />
-                <span>{t("contact.info.phone")}: 04-8367071</span>
-              </a>
-              <a 
-                href="tel:050-9292445" 
-                className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
-                data-testid="footer-phone-mobile"
-              >
-                <Phone className="h-4 w-4 text-gold" />
-                <span>{t("contact.info.mobile")}: 050-9292445</span>
-              </a>
+                <span>{t("contact.info.phone")}: </span>
+                {showMobilePhone ? (
+                  <a 
+                    href="tel:050-9292445" 
+                    className="hover:text-foreground transition-colors"
+                    data-testid="footer-phone-mobile"
+                  >
+                    050-9292445
+                  </a>
+                ) : (
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="p-0 h-auto text-gold"
+                    onClick={() => setShowMobilePhone(true)}
+                    data-testid="footer-reveal-mobile"
+                  >
+                    {t("contact.info.call")}
+                  </Button>
+                )}
+              </div>
               <a 
                 href="https://waze.com/ul/hsvbcpcysn" 
                 target="_blank" 
@@ -87,6 +121,15 @@ export function Footer() {
                 data-testid="footer-instagram"
               >
                 <SiInstagram className="h-5 w-5" />
+              </a>
+              <a 
+                href="https://wa.me/9720509292445" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center justify-center w-10 h-10 rounded-md bg-secondary hover:bg-accent transition-colors"
+                data-testid="footer-whatsapp"
+              >
+                <SiWhatsapp className="h-5 w-5 text-green-500" />
               </a>
             </div>
             <div className="text-sm text-muted-foreground">
