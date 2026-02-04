@@ -280,8 +280,10 @@ export default function Admin() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
+                    className="absolute inset-y-0 end-0 my-auto"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? t("admin.hidePassword") : t("admin.showPassword")}
+                    aria-pressed={showPassword}
                     data-testid="button-toggle-password"
                   >
                     {showPassword ? (
