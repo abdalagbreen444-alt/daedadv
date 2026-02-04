@@ -37,6 +37,7 @@ export type AvailableSlot = typeof availableSlots.$inferSelect;
 
 export const appointments = pgTable("appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"),
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull(),
   email: text("email"),
