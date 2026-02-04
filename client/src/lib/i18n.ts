@@ -163,6 +163,7 @@ const resources = {
         deleteSlot: "حذف",
         slotAdded: "تمت إضافة الموعد بنجاح",
         slotDeleted: "تم حذف الموعد",
+        timeRemoved: "تم حذف الساعة",
         viewAttachments: "عرض المرفقات",
         reply: "الرد",
         replyPlaceholder: "اكتب ردك هنا...",
@@ -428,6 +429,7 @@ const resources = {
         deleteSlot: "מחק",
         slotAdded: "התור נוסף בהצלחה",
         slotDeleted: "התור נמחק",
+        timeRemoved: "השעה הוסרה",
         viewAttachments: "צפה בקבצים",
         rememberMe: "זכור אותי"
       },
@@ -689,6 +691,7 @@ const resources = {
         deleteSlot: "Delete",
         slotAdded: "Slot added successfully",
         slotDeleted: "Slot deleted",
+        timeRemoved: "Time slot removed",
         viewAttachments: "View Attachments",
         rememberMe: "Remember me"
       },

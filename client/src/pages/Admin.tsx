@@ -33,7 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff, Send } from "lucide-react";
+import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff, Send, X } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Appointment, ContactRequest, AvailableSlot } from "@shared/schema";
@@ -182,8 +182,11 @@ export default function Admin() {
       const response = await apiRequest("PATCH", `/api/available-slots/${id}`, data);
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/available-slots"] });
+      if (variables.data.timeSlots) {
+        toast({ title: t("admin.timeRemoved") });
+      }
     },
   });
 
@@ -752,8 +755,24 @@ export default function Admin() {
                             <div className="font-medium">{slot.date}</div>
                             <div className="flex flex-wrap gap-1">
                               {slot.timeSlots.map((time) => (
-                                <Badge key={time} variant="secondary" className="text-xs">
+                                <Badge key={time} variant="secondary" className="text-xs flex items-center gap-1 pr-1">
                                   {time}
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const newTimeSlots = slot.timeSlots.filter(t => t !== time);
+                                      if (newTimeSlots.length === 0) {
+                                        deleteSlot.mutate(slot.id);
+                                      } else {
+                                        updateSlot.mutate({ id: slot.id, data: { timeSlots: newTimeSlots } });
+                                      }
+                                    }}
+                                    className="hover:bg-destructive/20 rounded-full p-0.5"
+                                    data-testid={`button-remove-time-${slot.id}-${time.replace(':', '')}`}
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </button>
                                 </Badge>
                               ))}
                             </div>
