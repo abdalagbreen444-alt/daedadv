@@ -32,7 +32,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield } from "lucide-react";
+import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Appointment, ContactRequest, AvailableSlot } from "@shared/schema";
@@ -53,6 +53,7 @@ export default function Admin() {
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -264,15 +265,32 @@ export default function Admin() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">{t("admin.password")}</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("admin.passwordPlaceholder")}
-                  required
-                  data-testid="input-admin-password"
-                />
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t("admin.passwordPlaceholder")}
+                    required
+                    className="pe-10"
+                    data-testid="input-admin-password"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                    data-testid="button-toggle-password"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </Button>
+                </div>
               </div>
               <Button 
                 type="submit" 
