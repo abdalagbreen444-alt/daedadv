@@ -33,10 +33,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff, Send, X } from "lucide-react";
+import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff, Send, X, Image, Video } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import type { Appointment, ContactRequest, AvailableSlot } from "@shared/schema";
+import type { Appointment, ContactRequest, AvailableSlot, Update } from "@shared/schema";
 
 const TIME_SLOTS = [
   "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
@@ -63,6 +63,10 @@ export default function Admin() {
   const [activeTab, setActiveTab] = useState(() => {
     return localStorage.getItem("adminActiveTab") || "appointments";
   });
+  const [mediaTitle, setMediaTitle] = useState("");
+  const [mediaContent, setMediaContent] = useState("");
+  const [mediaType, setMediaType] = useState<"image" | "video">("image");
+  const [mediaUrl, setMediaUrl] = useState("");
 
   useEffect(() => {
     checkSession();
@@ -127,6 +131,46 @@ export default function Admin() {
 
   const slotsQuery = useQuery<AvailableSlot[]>({
     queryKey: ["/api/available-slots"],
+  });
+
+  const mediaQuery = useQuery<Update[]>({
+    queryKey: ["/api/updates"],
+  });
+
+  const createMedia = useMutation({
+    mutationFn: async (data: { title: string; content?: string; mediaType: string; mediaUrl: string; isPublished: boolean }) => {
+      const response = await apiRequest("POST", "/api/updates", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/updates"] });
+      toast({ title: t("admin.mediaAdded") });
+      setMediaTitle("");
+      setMediaContent("");
+      setMediaUrl("");
+      setMediaType("image");
+    },
+  });
+
+  const updateMedia = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<Update> }) => {
+      const response = await apiRequest("PATCH", `/api/updates/${id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/updates"] });
+    },
+  });
+
+  const deleteMedia = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("DELETE", `/api/updates/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/updates"] });
+      toast({ title: t("admin.mediaDeleted") });
+    },
   });
 
   const updateAppointmentStatus = useMutation({

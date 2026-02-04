@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema, insertContactRequestSchema, insertAvailableSlotSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertContactRequestSchema, insertAvailableSlotSchema, insertUpdateSchema } from "@shared/schema";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import bcrypt from "bcryptjs";
@@ -317,6 +317,60 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting slot:", error);
       res.status(500).json({ error: "Failed to delete slot" });
+    }
+  });
+
+  app.post("/api/updates", isAdminAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertUpdateSchema.parse(req.body);
+      const update = await storage.createUpdate(validatedData);
+      res.status(201).json(update);
+    } catch (error) {
+      console.error("Error creating update:", error);
+      res.status(400).json({ error: "Invalid update data" });
+    }
+  });
+
+  app.get("/api/updates", isAdminAuthenticated, async (req, res) => {
+    try {
+      const updates = await storage.getUpdates();
+      res.json(updates);
+    } catch (error) {
+      console.error("Error fetching updates:", error);
+      res.status(500).json({ error: "Failed to fetch updates" });
+    }
+  });
+
+  app.get("/api/updates/published", async (req, res) => {
+    try {
+      const updates = await storage.getPublishedUpdates();
+      res.json(updates);
+    } catch (error) {
+      console.error("Error fetching published updates:", error);
+      res.status(500).json({ error: "Failed to fetch updates" });
+    }
+  });
+
+  app.patch("/api/updates/:id", isAdminAuthenticated, async (req, res) => {
+    try {
+      const updated = await storage.updateUpdate(req.params.id, req.body);
+      if (!updated) {
+        return res.status(404).json({ error: "Update not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating update:", error);
+      res.status(500).json({ error: "Failed to update" });
+    }
+  });
+
+  app.delete("/api/updates/:id", isAdminAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteUpdate(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting update:", error);
+      res.status(500).json({ error: "Failed to delete update" });
     }
   });
 
