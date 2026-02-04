@@ -611,7 +611,13 @@ export default function Admin() {
                     </p>
                   ) : (
                     <div className="space-y-4">
-                      {slotsQuery.data?.map((slot) => (
+                      {slotsQuery.data?.slice().sort((a, b) => {
+                        const dateCompare = a.date.localeCompare(b.date);
+                        if (dateCompare !== 0) return dateCompare;
+                        const aTime = a.timeSlots[0] || '';
+                        const bTime = b.timeSlots[0] || '';
+                        return aTime.localeCompare(bTime);
+                      }).map((slot) => (
                         <div
                           key={slot.id}
                           className="flex items-center justify-between p-4 border rounded-lg"

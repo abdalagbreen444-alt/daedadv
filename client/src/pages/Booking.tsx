@@ -83,8 +83,9 @@ export default function Booking() {
   const availableDates = availableSlots.map(slot => slot.date);
 
   const getTimeSlotsForDate = (date: string) => {
-    const slot = availableSlots.find(s => s.date === date);
-    return slot?.timeSlots || [];
+    const slotsForDate = availableSlots.filter(s => s.date === date);
+    const allTimeSlots = slotsForDate.flatMap(s => s.timeSlots);
+    return Array.from(new Set(allTimeSlots)).sort();
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
