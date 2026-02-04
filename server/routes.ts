@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema, insertContactRequestSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertContactRequestSchema, insertAvailableSlotSchema } from "@shared/schema";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
 export async function registerRoutes(
@@ -110,6 +110,60 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error updating contact:", error);
       res.status(500).json({ error: "Failed to update contact" });
+    }
+  });
+
+  app.post("/api/available-slots", async (req, res) => {
+    try {
+      const validatedData = insertAvailableSlotSchema.parse(req.body);
+      const slot = await storage.createAvailableSlot(validatedData);
+      res.status(201).json(slot);
+    } catch (error) {
+      console.error("Error creating available slot:", error);
+      res.status(400).json({ error: "Invalid slot data" });
+    }
+  });
+
+  app.get("/api/available-slots", async (req, res) => {
+    try {
+      const slots = await storage.getAvailableSlots();
+      res.json(slots);
+    } catch (error) {
+      console.error("Error fetching slots:", error);
+      res.status(500).json({ error: "Failed to fetch slots" });
+    }
+  });
+
+  app.get("/api/available-slots/active", async (req, res) => {
+    try {
+      const slots = await storage.getActiveAvailableSlots();
+      res.json(slots);
+    } catch (error) {
+      console.error("Error fetching active slots:", error);
+      res.status(500).json({ error: "Failed to fetch active slots" });
+    }
+  });
+
+  app.patch("/api/available-slots/:id", async (req, res) => {
+    try {
+      const updated = await storage.updateAvailableSlot(req.params.id, req.body);
+      if (!updated) {
+        return res.status(404).json({ error: "Slot not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating slot:", error);
+      res.status(500).json({ error: "Failed to update slot" });
+    }
+  });
+
+  app.delete("/api/available-slots/:id", async (req, res) => {
+    try {
+      await storage.deleteAvailableSlot(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting slot:", error);
+      res.status(500).json({ error: "Failed to delete slot" });
     }
   });
 
