@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { authStorage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
 import bcrypt from "bcryptjs";
-import { generateVerificationCode, sendVerificationSMS, formatIsraeliPhone } from "../../twilio";
+import { generateVerificationCode, sendVerificationWhatsApp, formatIsraeliPhone } from "../../twilio";
 
 export function registerAuthRoutes(app: Express): void {
   app.post("/api/client/register", async (req, res) => {
@@ -47,7 +47,7 @@ export function registerAuthRoutes(app: Express): void {
         expiresAt,
       });
 
-      const smsSent = await sendVerificationSMS(phone, code);
+      const smsSent = await sendVerificationWhatsApp(phone, code);
       
       if (!smsSent) {
         // In development, continue even if SMS fails and log the code
@@ -164,7 +164,7 @@ export function registerAuthRoutes(app: Express): void {
         expiresAt,
       });
 
-      const smsSent = await sendVerificationSMS(phone, code);
+      const smsSent = await sendVerificationWhatsApp(phone, code);
       
       if (!smsSent) {
         // In development, continue even if SMS fails and log the code
@@ -275,7 +275,7 @@ export function registerAuthRoutes(app: Express): void {
         expiresAt,
       });
 
-      const smsSent = await sendVerificationSMS(phone, code);
+      const smsSent = await sendVerificationWhatsApp(phone, code);
       
       if (!smsSent) {
         // In development, continue even if SMS fails and log the code
@@ -323,7 +323,7 @@ export function registerAuthRoutes(app: Express): void {
           expiresAt,
         });
 
-        const smsSent = await sendVerificationSMS(phone, code);
+        const smsSent = await sendVerificationWhatsApp(phone, code);
         
         // In development, log and return the code for testing
         if (!smsSent && process.env.NODE_ENV === 'development') {

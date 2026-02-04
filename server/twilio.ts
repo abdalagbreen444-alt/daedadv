@@ -107,3 +107,35 @@ export async function sendVerificationSMS(toPhone: string, code: string): Promis
     return false;
   }
 }
+
+export async function sendVerificationWhatsApp(toPhone: string, code: string): Promise<boolean> {
+  try {
+    const client = await getTwilioClient();
+    
+    // Format to international Israeli format
+    const formattedPhone = formatIsraeliPhone(toPhone);
+    
+    // WhatsApp numbers must be prefixed with "whatsapp:"
+    // Using Twilio's WhatsApp sandbox number for testing
+    // For production, you need to register your WhatsApp Business number
+    const whatsappFrom = 'whatsapp:+14155238886'; // Twilio sandbox number
+    const whatsappTo = `whatsapp:${formattedPhone}`;
+    
+    console.log(`Sending WhatsApp to: ${whatsappTo} from: ${whatsappFrom}`);
+    
+    const message = await client.messages.create({
+      body: `رمز التحقق الخاص بك هو: ${code}\n\nمكتب المحامي داعد محاجنه\nYour verification code is: ${code}`,
+      from: whatsappFrom,
+      to: whatsappTo
+    });
+    
+    console.log(`WhatsApp sent successfully. SID: ${message.sid}, Status: ${message.status}`);
+    return true;
+  } catch (error: any) {
+    console.error('Error sending WhatsApp:', error?.message || error);
+    if (error?.code) {
+      console.error('Twilio error code:', error.code);
+    }
+    return false;
+  }
+}
