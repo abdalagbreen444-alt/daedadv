@@ -2,9 +2,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface ClientUser {
   id: string;
-  username: string;
   phone: string;
-  fullName: string | null;
+  firstName: string;
+  lastName: string;
 }
 
 async function fetchUser(): Promise<ClientUser | null> {
