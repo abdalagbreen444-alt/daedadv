@@ -167,7 +167,8 @@ const resources = {
         reply: "الرد",
         replyPlaceholder: "اكتب ردك هنا...",
         sendReply: "إرسال الرد",
-        replySent: "تم إرسال الرد بنجاح"
+        replySent: "تم إرسال الرد بنجاح",
+        rememberMe: "تذكرني"
       },
       common: {
         loading: "جاري التحميل...",
@@ -197,7 +198,10 @@ const resources = {
         completed: "مكتمل",
         cancelled: "ملغي",
         loginRequired: "يجب تسجيل الدخول لعرض طلباتك",
-        loginButton: "تسجيل الدخول"
+        loginButton: "تسجيل الدخول",
+        statusConfirmed: "تم قبول طلبك!",
+        statusCancelled: "تم رفض طلبك",
+        statusCompleted: "تم إكمال طلبك"
       }
     }
   },
@@ -361,7 +365,8 @@ const resources = {
         deleteSlot: "מחק",
         slotAdded: "התור נוסף בהצלחה",
         slotDeleted: "התור נמחק",
-        viewAttachments: "צפה בקבצים"
+        viewAttachments: "צפה בקבצים",
+        rememberMe: "זכור אותי"
       },
       common: {
         loading: "טוען...",
@@ -391,7 +396,10 @@ const resources = {
         completed: "הושלם",
         cancelled: "בוטל",
         loginRequired: "יש להתחבר כדי לצפות בהזמנות",
-        loginButton: "התחברות"
+        loginButton: "התחברות",
+        statusConfirmed: "הבקשה שלך אושרה!",
+        statusCancelled: "הבקשה שלך נדחתה",
+        statusCompleted: "הבקשה שלך הושלמה"
       }
     }
   },
@@ -555,7 +563,8 @@ const resources = {
         deleteSlot: "Delete",
         slotAdded: "Slot added successfully",
         slotDeleted: "Slot deleted",
-        viewAttachments: "View Attachments"
+        viewAttachments: "View Attachments",
+        rememberMe: "Remember me"
       },
       common: {
         loading: "Loading...",
@@ -585,7 +594,10 @@ const resources = {
         completed: "Completed",
         cancelled: "Cancelled",
         loginRequired: "Please login to view your orders",
-        loginButton: "Login"
+        loginButton: "Login",
+        statusConfirmed: "Your request has been approved!",
+        statusCancelled: "Your request has been rejected",
+        statusCompleted: "Your request has been completed"
       }
     }
   }

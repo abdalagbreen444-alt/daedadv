@@ -55,10 +55,14 @@ export default function Admin() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [activeTab, setActiveTab] = useState(() => {
+    return localStorage.getItem("adminActiveTab") || "appointments";
+  });
 
   useEffect(() => {
     checkSession();
@@ -78,7 +82,7 @@ export default function Admin() {
   };
 
   const loginMutation = useMutation({
-    mutationFn: async (credentials: { username: string; password: string }) => {
+    mutationFn: async (credentials: { username: string; password: string; rememberMe: boolean }) => {
       const response = await apiRequest("POST", "/api/admin/login", credentials);
       return response.json();
     },
@@ -105,7 +109,12 @@ export default function Admin() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    loginMutation.mutate({ username, password });
+    loginMutation.mutate({ username, password, rememberMe });
+  };
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    localStorage.setItem("adminActiveTab", tab);
   };
 
   const appointmentsQuery = useQuery<Appointment[]>({
@@ -310,6 +319,17 @@ export default function Admin() {
                   </Button>
                 </div>
               </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="rememberMe"
+                  checked={rememberMe}
+                  onCheckedChange={(checked) => setRememberMe(checked === true)}
+                  data-testid="checkbox-remember-me"
+                />
+                <Label htmlFor="rememberMe" className="text-sm cursor-pointer">
+                  {t("admin.rememberMe")}
+                </Label>
+              </div>
               <Button 
                 type="submit" 
                 className="w-full" 
@@ -356,7 +376,7 @@ export default function Admin() {
           </div>
         </div>
 
-        <Tabs defaultValue="appointments" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="grid w-full max-w-lg grid-cols-3">
             <TabsTrigger value="appointments" className="gap-2" data-testid="tab-appointments">
               <CalendarIcon className="h-4 w-4" />

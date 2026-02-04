@@ -161,6 +161,24 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 
+  .background-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .dark .background-overlay {
+    opacity: 0.12;
+  }
+
   html[dir="rtl"] body {
     direction: rtl;
     text-align: right;

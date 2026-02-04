@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,19 +8,67 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 import { ClipboardList, Calendar, Clock, LogIn, AlertCircle, CheckCircle, XCircle, Loader, RefreshCw } from "lucide-react";
 import type { Appointment } from "@shared/schema";
 
 export default function MyOrders() {
   const { t, i18n } = useTranslation();
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const { toast } = useToast();
   const isRTL = i18n.language === "ar" || i18n.language === "he";
+  const previousStatusesRef = useRef<Map<string, string>>(new Map());
 
   const { data: appointments, isLoading: appointmentsLoading, isError, refetch } = useQuery<Appointment[]>({
     queryKey: ["/api/my-appointments"],
     enabled: isAuthenticated,
     retry: 1,
+    refetchInterval: 10000,
   });
+
+  const getServiceName = (serviceType: string) => {
+    const serviceMap: Record<string, string> = {
+      trafficViolations: t("services.trafficViolations.title"),
+      courtRepresentation: t("services.courtRepresentation.title"),
+      legalConsultation: t("services.legalConsultation.title"),
+      mediation: t("services.mediation.title"),
+      licenseIssues: t("services.licenseIssues.title"),
+      accidents: t("services.accidents.title"),
+    };
+    return serviceMap[serviceType] || serviceType;
+  };
+
+  useEffect(() => {
+    if (!appointments) return;
+    
+    const previousStatuses = previousStatusesRef.current;
+    
+    appointments.forEach((appointment) => {
+      const previousStatus = previousStatuses.get(appointment.id);
+      
+      if (previousStatus && previousStatus !== appointment.status) {
+        const statusMessages: Record<string, { title: string; variant: "default" | "destructive" }> = {
+          confirmed: { title: t("myOrders.statusConfirmed"), variant: "default" },
+          cancelled: { title: t("myOrders.statusCancelled"), variant: "destructive" },
+          completed: { title: t("myOrders.statusCompleted"), variant: "default" },
+        };
+        
+        const message = statusMessages[appointment.status];
+        if (message) {
+          toast({
+            title: `🔔 ${message.title}`,
+            description: `${getServiceName(appointment.serviceType)} - ${appointment.preferredDate}`,
+            variant: message.variant,
+            duration: 8000,
+          });
+        }
+      }
+      
+      previousStatuses.set(appointment.id, appointment.status);
+    });
+    
+    previousStatusesRef.current = previousStatuses;
+  }, [appointments, t, toast]);
 
   const getStatusBadge = (status: string) => {
     const statusConfig: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; icon: any; label: string }> = {
@@ -36,18 +85,6 @@ export default function MyOrders() {
         {config.label}
       </Badge>
     );
-  };
-
-  const getServiceName = (serviceType: string) => {
-    const serviceMap: Record<string, string> = {
-      trafficViolations: t("services.trafficViolations.title"),
-      courtRepresentation: t("services.courtRepresentation.title"),
-      legalConsultation: t("services.legalConsultation.title"),
-      mediation: t("services.mediation.title"),
-      licenseIssues: t("services.licenseIssues.title"),
-      accidents: t("services.accidents.title"),
-    };
-    return serviceMap[serviceType] || serviceType;
   };
 
   return (

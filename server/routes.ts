@@ -33,7 +33,7 @@ export async function registerRoutes(
   
   app.post("/api/admin/login", async (req, res) => {
     try {
-      const { username, password } = req.body;
+      const { username, password, rememberMe } = req.body;
       if (!username || !password) {
         return res.status(400).json({ error: "Username and password are required" });
       }
@@ -51,6 +51,11 @@ export async function registerRoutes(
           return res.status(500).json({ error: "Login failed" });
         }
         (req.session as any).adminId = admin.id;
+        
+        if (rememberMe && req.session.cookie) {
+          req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
+        }
+        
         req.session.save((saveErr) => {
           if (saveErr) {
             console.error("Session save failed:", saveErr);

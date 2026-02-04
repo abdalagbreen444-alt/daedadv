@@ -15,6 +15,7 @@ import Booking from "@/pages/Booking";
 import MyOrders from "@/pages/MyOrders";
 import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
+import backgroundImg from "./assets/background.png";
 import "./lib/i18n";
 
 function Router() {
@@ -38,7 +39,12 @@ function App() {
       <HelmetProvider>
         <ThemeProvider defaultTheme="dark">
           <TooltipProvider>
-            <div className="min-h-screen flex flex-col">
+            <div 
+              className="background-overlay" 
+              style={{ backgroundImage: `url(${backgroundImg})`, zIndex: 0 }}
+              aria-hidden="true"
+            />
+            <div className="min-h-screen flex flex-col relative" style={{ zIndex: 1 }}>
               <Header />
               <main className="flex-1">
                 <Router />
