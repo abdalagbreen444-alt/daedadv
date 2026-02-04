@@ -1,7 +1,7 @@
 import * as React from "react"
 import * as ToastPrimitives from "@radix-ui/react-toast"
 import { cva, type VariantProps } from "class-variance-authority"
-import { X } from "lucide-react"
+import { X, CheckCircle2, AlertCircle, Info } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -14,7 +14,7 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
+      "fixed top-4 right-4 z-[100] flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-[420px]",
       className
     )}
     {...props}
@@ -23,13 +23,19 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border p-6 pr-8 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  "group pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-xl border p-4 pr-8 shadow-2xl backdrop-blur-sm transition-all duration-300 ease-out data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-right-full data-[state=open]:zoom-in-95",
   {
     variants: {
       variant: {
-        default: "border bg-background text-foreground",
+        default: "border-border/50 bg-background/95 text-foreground shadow-lg",
         destructive:
-          "destructive group border-destructive bg-destructive text-destructive-foreground",
+          "destructive group border-red-500/30 bg-gradient-to-r from-red-500/90 to-red-600/90 text-white shadow-red-500/25",
+        success:
+          "border-emerald-500/30 bg-gradient-to-r from-emerald-500/90 to-emerald-600/90 text-white shadow-emerald-500/25",
+        warning:
+          "border-amber-500/30 bg-gradient-to-r from-amber-500/90 to-amber-600/90 text-white shadow-amber-500/25",
+        info:
+          "border-blue-500/30 bg-gradient-to-r from-blue-500/90 to-blue-600/90 text-white shadow-blue-500/25",
       },
     },
     defaultVariants: {
@@ -37,6 +43,21 @@ const toastVariants = cva(
     },
   }
 )
+
+const ToastIcon = ({ variant }: { variant?: string }) => {
+  switch (variant) {
+    case "success":
+      return <CheckCircle2 className="h-5 w-5 shrink-0 animate-pulse" />
+    case "destructive":
+      return <AlertCircle className="h-5 w-5 shrink-0 animate-bounce" />
+    case "warning":
+      return <AlertCircle className="h-5 w-5 shrink-0 animate-pulse" />
+    case "info":
+      return <Info className="h-5 w-5 shrink-0" />
+    default:
+      return null
+  }
+}
 
 const Toast = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Root>,
@@ -124,4 +145,5 @@ export {
   ToastDescription,
   ToastClose,
   ToastAction,
+  ToastIcon,
 }

@@ -90,10 +90,10 @@ export default function Login() {
     onSuccess: () => {
       toast({
         title: t("auth.loginSuccess"),
-        variant: "default",
+        variant: "success",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      setLocation("/my-orders");
+      setLocation("/");
     },
     onError: (error: Error) => {
       let errorMessage = t("auth.verificationFailed");
