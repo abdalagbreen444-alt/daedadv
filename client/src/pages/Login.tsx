@@ -27,6 +27,7 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [captchaValid, setCaptchaValid] = useState(false);
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   const loginMutation = useMutation({
     mutationFn: async (data: { phone: string; password: string }) => {
@@ -44,6 +45,10 @@ export default function Login() {
     },
     onSuccess: (data) => {
       if (data.requiresOTP) {
+        // In dev mode, store the code for easy testing
+        if (data.devCode) {
+          setDevCode(data.devCode);
+        }
         toast({
           title: t("auth.otpSent"),
           variant: "default",
@@ -117,7 +122,11 @@ export default function Login() {
       }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // In dev mode, store the code for easy testing
+      if (data.devCode) {
+        setDevCode(data.devCode);
+      }
       toast({
         title: t("auth.codeResent"),
         variant: "default",
@@ -153,6 +162,11 @@ export default function Login() {
             <CardDescription>
               {t("auth.otpSentTo")} {phone}
             </CardDescription>
+            {devCode && (
+              <div className="mt-2 p-2 bg-yellow-500/20 border border-yellow-500 rounded text-yellow-600 dark:text-yellow-400 text-sm">
+                [DEV] Code: <span className="font-mono font-bold">{devCode}</span>
+              </div>
+            )}
           </CardHeader>
           <CardContent>
             <form onSubmit={handleVerifyOtp} className="space-y-4">

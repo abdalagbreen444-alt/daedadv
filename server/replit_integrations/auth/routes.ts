@@ -50,6 +50,17 @@ export function registerAuthRoutes(app: Express): void {
       const smsSent = await sendVerificationSMS(phone, code);
       
       if (!smsSent) {
+        // In development, continue even if SMS fails and log the code
+        if (process.env.NODE_ENV === 'development') {
+          console.log(`[DEV MODE] Registration verification code for ${phone}: ${code}`);
+          return res.status(201).json({ 
+            success: true, 
+            message: "Verification code sent (dev mode - check server logs)",
+            userId: user.id,
+            requiresVerification: true,
+            devCode: code // Only in development
+          });
+        }
         return res.status(500).json({ error: "SMS_FAILED" });
       }
 
@@ -156,6 +167,16 @@ export function registerAuthRoutes(app: Express): void {
       const smsSent = await sendVerificationSMS(phone, code);
       
       if (!smsSent) {
+        // In development, continue even if SMS fails and log the code
+        if (process.env.NODE_ENV === 'development') {
+          console.log(`[DEV MODE] Verification code for ${phone}: ${code}`);
+          return res.json({ 
+            success: true, 
+            message: "Verification code sent (dev mode - check server logs)",
+            requiresOTP: true,
+            devCode: code // Only in development
+          });
+        }
         return res.status(500).json({ error: "SMS_FAILED" });
       }
 
@@ -257,6 +278,15 @@ export function registerAuthRoutes(app: Express): void {
       const smsSent = await sendVerificationSMS(phone, code);
       
       if (!smsSent) {
+        // In development, continue even if SMS fails and log the code
+        if (process.env.NODE_ENV === 'development') {
+          console.log(`[DEV MODE] Resent verification code for ${phone}: ${code}`);
+          return res.json({ 
+            success: true, 
+            message: "Verification code resent (dev mode)",
+            devCode: code
+          });
+        }
         return res.status(500).json({ error: "SMS_FAILED" });
       }
 
@@ -293,10 +323,16 @@ export function registerAuthRoutes(app: Express): void {
           expiresAt,
         });
 
-        try {
-          await sendVerificationSMS(phone, code);
-        } catch (smsError) {
-          console.error("SMS send error:", smsError);
+        const smsSent = await sendVerificationSMS(phone, code);
+        
+        // In development, log and return the code for testing
+        if (!smsSent && process.env.NODE_ENV === 'development') {
+          console.log(`[DEV MODE] Password reset code for ${phone}: ${code}`);
+          return res.json({ 
+            success: true, 
+            message: "If this phone number is registered, you will receive a reset code",
+            devCode: code
+          });
         }
       }
 
