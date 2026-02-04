@@ -1,0 +1,160 @@
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { Helmet } from "react-helmet-async";
+import { Link } from "wouter";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/hooks/use-auth";
+import { ClipboardList, Calendar, Clock, LogIn, AlertCircle, CheckCircle, XCircle, Loader } from "lucide-react";
+import type { Appointment } from "@shared/schema";
+
+export default function MyOrders() {
+  const { t, i18n } = useTranslation();
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const isRTL = i18n.language === "ar" || i18n.language === "he";
+
+  const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
+    queryKey: ["/api/my-appointments"],
+    enabled: isAuthenticated,
+  });
+
+  const getStatusBadge = (status: string) => {
+    const statusConfig: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; icon: any; label: string }> = {
+      pending: { variant: "secondary", icon: Loader, label: t("myOrders.pending") },
+      confirmed: { variant: "default", icon: CheckCircle, label: t("myOrders.confirmed") },
+      completed: { variant: "outline", icon: CheckCircle, label: t("myOrders.completed") },
+      cancelled: { variant: "destructive", icon: XCircle, label: t("myOrders.cancelled") },
+    };
+    const config = statusConfig[status] || statusConfig.pending;
+    const Icon = config.icon;
+    return (
+      <Badge variant={config.variant} data-testid={`status-badge-${status}`}>
+        <Icon className="h-3 w-3 me-1" />
+        {config.label}
+      </Badge>
+    );
+  };
+
+  const getServiceName = (serviceType: string) => {
+    const serviceMap: Record<string, string> = {
+      trafficViolations: t("services.trafficViolations.title"),
+      courtRepresentation: t("services.courtRepresentation.title"),
+      legalConsultation: t("services.legalConsultation.title"),
+      mediation: t("services.mediation.title"),
+      licenseIssues: t("services.licenseIssues.title"),
+      accidents: t("services.accidents.title"),
+    };
+    return serviceMap[serviceType] || serviceType;
+  };
+
+  return (
+    <>
+      <Helmet>
+        <title>{t("myOrders.title")} | {t("seo.siteTitle")}</title>
+      </Helmet>
+      <div className="container mx-auto px-4 py-8" dir={isRTL ? "rtl" : "ltr"}>
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold mb-2" data-testid="page-title">
+              {t("myOrders.title")}
+            </h1>
+            <p className="text-muted-foreground">
+              {t("myOrders.subtitle")}
+            </p>
+          </div>
+
+          {authLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-6 w-1/3 mb-4" />
+                    <Skeleton className="h-4 w-1/2 mb-2" />
+                    <Skeleton className="h-4 w-1/4" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : !isAuthenticated ? (
+            <Card className="text-center">
+              <CardContent className="py-12">
+                <AlertCircle className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                <h2 className="text-xl font-semibold mb-2" data-testid="login-required-message">
+                  {t("myOrders.loginRequired")}
+                </h2>
+                <a href="/api/login">
+                  <Button size="lg" className="mt-4" data-testid="button-login-cta">
+                    <LogIn className="h-5 w-5 me-2" />
+                    {t("myOrders.loginButton")}
+                  </Button>
+                </a>
+              </CardContent>
+            </Card>
+          ) : appointmentsLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-6 w-1/3 mb-4" />
+                    <Skeleton className="h-4 w-1/2 mb-2" />
+                    <Skeleton className="h-4 w-1/4" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : appointments && appointments.length > 0 ? (
+            <div className="space-y-4">
+              {appointments.map((appointment) => (
+                <Card key={appointment.id} data-testid={`appointment-card-${appointment.id}`}>
+                  <CardContent className="p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold mb-2" data-testid={`service-name-${appointment.id}`}>
+                          {getServiceName(appointment.serviceType)}
+                        </h3>
+                        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            <span data-testid={`date-${appointment.id}`}>{appointment.preferredDate}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Clock className="h-4 w-4" />
+                            <span data-testid={`time-${appointment.id}`}>{appointment.preferredTime}</span>
+                          </div>
+                        </div>
+                        {appointment.notes && (
+                          <p className="mt-2 text-sm text-muted-foreground" data-testid={`notes-${appointment.id}`}>
+                            {appointment.notes}
+                          </p>
+                        )}
+                      </div>
+                      <div data-testid={`status-${appointment.id}`}>
+                        {getStatusBadge(appointment.status)}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Card className="text-center">
+              <CardContent className="py-12">
+                <ClipboardList className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                <h2 className="text-xl font-semibold mb-2" data-testid="no-orders-message">
+                  {t("myOrders.noOrders")}
+                </h2>
+                <Link href="/booking">
+                  <Button size="lg" className="mt-4" data-testid="button-book-now">
+                    {t("myOrders.bookNow")}
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -11,7 +11,10 @@ const resources = {
         about: "من نحن",
         contact: "تواصل معنا",
         booking: "حجز موعد",
-        admin: "لوحة التحكم"
+        admin: "لوحة التحكم",
+        myOrders: "طلباتي",
+        login: "تسجيل الدخول",
+        logout: "تسجيل الخروج"
       },
       hero: {
         title: "مكتب المحامية دعد عصام محاجنة",
@@ -165,6 +168,22 @@ const resources = {
         about: "نبذة عنا",
         contact: "اتصل بنا",
         booking: "احجز موعد استشارة"
+      },
+      myOrders: {
+        title: "طلباتي",
+        subtitle: "تابع حالة طلباتك وحجوزاتك",
+        noOrders: "لا توجد لديك طلبات حالياً",
+        bookNow: "احجز موعداً الآن",
+        service: "الخدمة",
+        date: "التاريخ",
+        time: "الوقت",
+        status: "الحالة",
+        pending: "قيد الانتظار",
+        confirmed: "مؤكد",
+        completed: "مكتمل",
+        cancelled: "ملغي",
+        loginRequired: "يجب تسجيل الدخول لعرض طلباتك",
+        loginButton: "تسجيل الدخول"
       }
     }
   },
@@ -176,7 +195,10 @@ const resources = {
         about: "אודות",
         contact: "צור קשר",
         booking: "קביעת תור",
-        admin: "פאנל ניהול"
+        admin: "פאנל ניהול",
+        myOrders: "ההזמנות שלי",
+        login: "התחברות",
+        logout: "התנתקות"
       },
       hero: {
         title: "משרד עורכי דין דעד מחאג'נה",
@@ -330,6 +352,22 @@ const resources = {
         about: "אודותינו",
         contact: "צור קשר",
         booking: "קביעת תור לייעוץ"
+      },
+      myOrders: {
+        title: "ההזמנות שלי",
+        subtitle: "עקוב אחר סטטוס ההזמנות שלך",
+        noOrders: "אין לך הזמנות כרגע",
+        bookNow: "קבע תור עכשיו",
+        service: "שירות",
+        date: "תאריך",
+        time: "שעה",
+        status: "סטטוס",
+        pending: "ממתין",
+        confirmed: "מאושר",
+        completed: "הושלם",
+        cancelled: "בוטל",
+        loginRequired: "יש להתחבר כדי לצפות בהזמנות",
+        loginButton: "התחברות"
       }
     }
   },
@@ -341,7 +379,10 @@ const resources = {
         about: "About",
         contact: "Contact",
         booking: "Book Appointment",
-        admin: "Admin Panel"
+        admin: "Admin Panel",
+        myOrders: "My Orders",
+        login: "Login",
+        logout: "Logout"
       },
       hero: {
         title: "Daed Mahajane Law Office",
@@ -495,6 +536,22 @@ const resources = {
         about: "About Us",
         contact: "Contact Us",
         booking: "Book a Consultation"
+      },
+      myOrders: {
+        title: "My Orders",
+        subtitle: "Track the status of your orders and appointments",
+        noOrders: "You have no orders yet",
+        bookNow: "Book an appointment now",
+        service: "Service",
+        date: "Date",
+        time: "Time",
+        status: "Status",
+        pending: "Pending",
+        confirmed: "Confirmed",
+        completed: "Completed",
+        cancelled: "Cancelled",
+        loginRequired: "Please login to view your orders",
+        loginButton: "Login"
       }
     }
   }

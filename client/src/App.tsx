@@ -12,6 +12,7 @@ import Services from "@/pages/Services";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Booking from "@/pages/Booking";
+import MyOrders from "@/pages/MyOrders";
 import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 import "./lib/i18n";
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/about" component={About} />
       <Route path="/contact" component={Contact} />
       <Route path="/booking" component={Booking} />
+      <Route path="/my-orders" component={MyOrders} />
       <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>

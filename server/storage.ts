@@ -23,9 +23,10 @@ export interface IStorage {
   getAdminByUsername(username: string): Promise<AdminUser | undefined>;
   createAdmin(user: InsertAdminUser): Promise<AdminUser>;
   
-  createAppointment(appointment: InsertAppointment): Promise<Appointment>;
+  createAppointment(appointment: InsertAppointment & { userId?: string | null }): Promise<Appointment>;
   getAppointments(): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment | undefined>;
+  getAppointmentsByUserId(userId: string): Promise<Appointment[]>;
   updateAppointmentStatus(id: string, status: string): Promise<Appointment | undefined>;
   
   createContactRequest(contact: InsertContactRequest): Promise<ContactRequest>;
@@ -64,7 +65,7 @@ export class DatabaseStorage implements IStorage {
     return admin;
   }
 
-  async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
+  async createAppointment(appointment: InsertAppointment & { userId?: string | null }): Promise<Appointment> {
     const [newAppointment] = await db.insert(appointments).values(appointment).returning();
     return newAppointment;
   }
@@ -76,6 +77,10 @@ export class DatabaseStorage implements IStorage {
   async getAppointment(id: string): Promise<Appointment | undefined> {
     const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
     return appointment || undefined;
+  }
+
+  async getAppointmentsByUserId(userId: string): Promise<Appointment[]> {
+    return await db.select().from(appointments).where(eq(appointments.userId, userId)).orderBy(desc(appointments.createdAt));
   }
 
   async updateAppointmentStatus(id: string, status: string): Promise<Appointment | undefined> {

@@ -88,11 +88,26 @@ export async function registerRoutes(
   app.post("/api/appointments", async (req, res) => {
     try {
       const validatedData = insertAppointmentSchema.parse(req.body);
-      const appointment = await storage.createAppointment(validatedData);
+      const userId = req.user?.claims?.sub || null;
+      const appointment = await storage.createAppointment({ ...validatedData, userId });
       res.status(201).json(appointment);
     } catch (error) {
       console.error("Error creating appointment:", error);
       res.status(400).json({ error: "Invalid appointment data" });
+    }
+  });
+
+  app.get("/api/my-appointments", async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+      const appointments = await storage.getAppointmentsByUserId(userId);
+      res.json(appointments);
+    } catch (error) {
+      console.error("Error fetching user appointments:", error);
+      res.status(500).json({ error: "Failed to fetch appointments" });
     }
   });
 

@@ -3,15 +3,17 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Phone } from "lucide-react";
+import { Menu, Phone, User, LogIn, LogOut, ClipboardList } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useAuth } from "@/hooks/use-auth";
 import logoImage from "@assets/image_1770213845881.png";
 
 export function Header() {
   const { t } = useTranslation();
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const { user, isLoading, isAuthenticated } = useAuth();
 
   const navItems = [
     { path: "/", label: t("nav.home") },
@@ -52,6 +54,35 @@ export function Header() {
                 050-9292445
               </Button>
             </a>
+            
+            {!isLoading && (
+              isAuthenticated ? (
+                <div className="hidden md:flex items-center gap-2">
+                  <Link href="/my-orders">
+                    <Button variant="ghost" size="sm" data-testid="nav-my-orders">
+                      <ClipboardList className="h-4 w-4 me-1" />
+                      {t("nav.myOrders")}
+                    </Button>
+                  </Link>
+                  <a href="/api/logout">
+                    <Button variant="outline" size="sm" data-testid="button-logout">
+                      <LogOut className="h-4 w-4 me-1" />
+                      {t("nav.logout")}
+                    </Button>
+                  </a>
+                </div>
+              ) : (
+                <div className="hidden md:flex">
+                  <a href="/api/login">
+                    <Button variant="outline" size="sm" data-testid="button-login">
+                      <LogIn className="h-4 w-4 me-1" />
+                      {t("nav.login")}
+                    </Button>
+                  </a>
+                </div>
+              )
+            )}
+            
             <ThemeToggle />
             <LanguageSwitcher />
             
@@ -77,6 +108,33 @@ export function Header() {
                       </Button>
                     </Link>
                   ))}
+                  
+                  {!isLoading && (
+                    isAuthenticated ? (
+                      <>
+                        <Link href="/my-orders" onClick={() => setIsOpen(false)}>
+                          <Button variant="ghost" className="w-full justify-start text-base" data-testid="mobile-nav-my-orders">
+                            <ClipboardList className="h-4 w-4 me-2" />
+                            {t("nav.myOrders")}
+                          </Button>
+                        </Link>
+                        <a href="/api/logout">
+                          <Button variant="outline" className="w-full justify-start text-base" data-testid="mobile-button-logout">
+                            <LogOut className="h-4 w-4 me-2" />
+                            {t("nav.logout")}
+                          </Button>
+                        </a>
+                      </>
+                    ) : (
+                      <a href="/api/login">
+                        <Button variant="outline" className="w-full justify-start text-base" data-testid="mobile-button-login">
+                          <LogIn className="h-4 w-4 me-2" />
+                          {t("nav.login")}
+                        </Button>
+                      </a>
+                    )
+                  )}
+                  
                   <a href="tel:050-9292445" className="mt-4">
                     <Button variant="default" className="w-full" data-testid="mobile-button-call">
                       <Phone className="h-4 w-4 me-2" />
