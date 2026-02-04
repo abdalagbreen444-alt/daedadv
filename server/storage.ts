@@ -33,6 +33,7 @@ export interface IStorage {
   getContactRequests(): Promise<ContactRequest[]>;
   getContactRequest(id: string): Promise<ContactRequest | undefined>;
   updateContactRequestStatus(id: string, status: string): Promise<ContactRequest | undefined>;
+  updateContactRequestReply(id: string, adminReply: string): Promise<ContactRequest | undefined>;
   
   createAvailableSlot(slot: InsertAvailableSlot): Promise<AvailableSlot>;
   getAvailableSlots(): Promise<AvailableSlot[]>;
@@ -110,6 +111,15 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(contactRequests)
       .set({ status })
+      .where(eq(contactRequests.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async updateContactRequestReply(id: string, adminReply: string): Promise<ContactRequest | undefined> {
+    const [updated] = await db
+      .update(contactRequests)
+      .set({ adminReply, repliedAt: new Date(), status: 'replied' })
       .where(eq(contactRequests.id, id))
       .returning();
     return updated || undefined;

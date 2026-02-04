@@ -5,6 +5,9 @@ import { insertAppointmentSchema, insertContactRequestSchema, insertAvailableSlo
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import bcrypt from "bcryptjs";
+import { containsProhibitedContent } from "./contentFilter";
+
+const bookingRateLimiter: Map<string, number> = new Map();
 
 const isAdminAuthenticated = async (req: Request, res: Response, next: NextFunction) => {
   const adminId = (req.session as any)?.adminId;
@@ -88,12 +91,39 @@ export async function registerRoutes(
   app.post("/api/appointments", async (req, res) => {
     try {
       const validatedData = insertAppointmentSchema.parse(req.body);
-      const userId = req.user?.claims?.sub || null;
+      
+      if (!validatedData.fullName || !validatedData.phone || !validatedData.serviceType || 
+          !validatedData.preferredDate || !validatedData.preferredTime || !validatedData.notes) {
+        return res.status(400).json({ error: "MISSING_FIELDS" });
+      }
+      
+      if ((validatedData.notes?.length || 0) < 10) {
+        return res.status(400).json({ error: "NOTES_TOO_SHORT" });
+      }
+      
+      if (containsProhibitedContent(validatedData.notes || '') || 
+          containsProhibitedContent(validatedData.fullName)) {
+        return res.status(400).json({ error: "PROHIBITED_CONTENT" });
+      }
+      
+      const clientIdentifier = (req.user as any)?.claims?.sub || req.ip || 'anonymous';
+      const lastBookingTime = bookingRateLimiter.get(clientIdentifier);
+      const oneHour = 60 * 60 * 1000;
+      
+      if (lastBookingTime && (Date.now() - lastBookingTime) < oneHour) {
+        const remainingMinutes = Math.ceil((oneHour - (Date.now() - lastBookingTime)) / (60 * 1000));
+        return res.status(429).json({ error: "RATE_LIMIT", remainingMinutes });
+      }
+      
+      const userId = (req.user as any)?.claims?.sub || null;
       const appointment = await storage.createAppointment({ ...validatedData, userId });
+      
+      bookingRateLimiter.set(clientIdentifier, Date.now());
+      
       res.status(201).json(appointment);
     } catch (error) {
       console.error("Error creating appointment:", error);
-      res.status(400).json({ error: "Invalid appointment data" });
+      res.status(400).json({ error: "INVALID_DATA" });
     }
   });
 
@@ -187,7 +217,16 @@ export async function registerRoutes(
 
   app.patch("/api/contact/:id", isAdminAuthenticated, async (req, res) => {
     try {
-      const { status } = req.body;
+      const { status, adminReply } = req.body;
+      
+      if (adminReply !== undefined) {
+        const updated = await storage.updateContactRequestReply(req.params.id, adminReply);
+        if (!updated) {
+          return res.status(404).json({ error: "Contact not found" });
+        }
+        return res.json(updated);
+      }
+      
       if (!status) {
         return res.status(400).json({ error: "Status is required" });
       }

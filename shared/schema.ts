@@ -68,6 +68,8 @@ export const contactRequests = pgTable("contact_requests", {
   message: text("message").notNull(),
   attachmentPath: text("attachment_path"),
   status: text("status").notNull().default("new"),
+  adminReply: text("admin_reply"),
+  repliedAt: timestamp("replied_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

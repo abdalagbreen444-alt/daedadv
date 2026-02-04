@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -48,6 +49,12 @@ const bookingSchema = insertAppointmentSchema.pick({
   preferredTime: true,
   notes: true,
 }).extend({
+  fullName: z.string().min(1, "هذا الحقل مطلوب"),
+  phone: z.string().min(1, "هذا الحقل مطلوب"),
+  serviceType: z.string().min(1, "هذا الحقل مطلوب"),
+  preferredDate: z.string().min(1, "هذا الحقل مطلوب"),
+  preferredTime: z.string().min(1, "هذا الحقل مطلوب"),
+  notes: z.string().min(1, "هذا الحقل مطلوب").min(10, "يرجى شرح مشكلتك بشكل أوضح"),
   email: z.string().email("بريد إلكتروني غير صحيح").optional().or(z.literal("")),
 });
 
@@ -56,6 +63,7 @@ type BookingFormData = z.infer<typeof bookingSchema>;
 export default function Booking() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedFiles, setUploadedFiles] = useState<{ name: string; id: string }[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -140,7 +148,18 @@ export default function Booking() {
         ...data,
         attachments: uploadedFiles.map(f => f.id),
       };
-      const response = await apiRequest("POST", "/api/appointments", payload);
+      const response = await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || errorData.error || "Request failed");
+      }
+      
       return response.json();
     },
     onSuccess: () => {
@@ -151,10 +170,26 @@ export default function Booking() {
       form.reset();
       setUploadedFiles([]);
     },
-    onError: () => {
+    onError: (error: Error) => {
+      let errorMessage = t("common.error");
+      const errorCode = error.message;
+      
+      if (errorCode === "MISSING_FIELDS") {
+        errorMessage = t("booking.errorMissingFields");
+      } else if (errorCode === "NOTES_TOO_SHORT") {
+        errorMessage = t("booking.errorNotesTooShort");
+      } else if (errorCode === "PROHIBITED_CONTENT") {
+        errorMessage = t("booking.errorProhibitedContent");
+      } else if (errorCode.includes("RATE_LIMIT")) {
+        errorMessage = t("booking.errorRateLimit").replace("{minutes}", "60");
+      } else if (errorCode === "INVALID_DATA") {
+        errorMessage = t("booking.errorInvalidData");
+      }
+      
       toast({
-        title: t("common.error"),
+        title: errorMessage,
         variant: "destructive",
+        duration: 8000,
       });
     },
   });
@@ -188,8 +223,11 @@ export default function Booking() {
               <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
             </div>
             <h2 className="text-2xl font-bold">{t("booking.success")}</h2>
-            <Button onClick={() => mutation.reset()} data-testid="button-book-another">
-              {t("common.retry")}
+            <Button 
+              onClick={() => navigate("/my-orders")} 
+              data-testid="button-view-status"
+            >
+              {t("booking.viewOrderStatus")}
             </Button>
           </CardContent>
         </Card>
@@ -444,6 +482,11 @@ export default function Booking() {
                         ))}
                       </div>
                     )}
+                  </div>
+
+                  <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg space-y-1">
+                    <p>• {t("booking.spamWarning")}</p>
+                    <p>• {t("booking.editLimit")}</p>
                   </div>
 
                   <Button 

@@ -32,7 +32,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield, Eye, EyeOff, Send } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Appointment, ContactRequest, AvailableSlot } from "@shared/schema";
@@ -56,6 +57,8 @@ export default function Admin() {
   const [showPassword, setShowPassword] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [replyingToId, setReplyingToId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
 
   useEffect(() => {
     checkSession();
@@ -136,6 +139,19 @@ export default function Admin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/contact"] });
       toast({ title: t("admin.updateStatus") });
+    },
+  });
+
+  const sendReply = useMutation({
+    mutationFn: async ({ id, adminReply }: { id: string; adminReply: string }) => {
+      const response = await apiRequest("PATCH", `/api/contact/${id}`, { adminReply });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/contact"] });
+      toast({ title: t("admin.replySent") });
+      setReplyingToId(null);
+      setReplyText("");
     },
   });
 
@@ -491,26 +507,74 @@ export default function Admin() {
                                 <div className="text-sm text-muted-foreground truncate">
                                   {contact.message}
                                 </div>
+                                {(contact as any).adminReply && (
+                                  <div className="mt-2 p-2 bg-muted rounded text-sm">
+                                    <span className="font-medium">{t("admin.reply")}: </span>
+                                    {(contact as any).adminReply}
+                                  </div>
+                                )}
+                                {replyingToId === contact.id && (
+                                  <div className="mt-2 space-y-2">
+                                    <Textarea
+                                      placeholder={t("admin.replyPlaceholder")}
+                                      value={replyText}
+                                      onChange={(e) => setReplyText(e.target.value)}
+                                      rows={3}
+                                      data-testid={`textarea-reply-${contact.id}`}
+                                    />
+                                    <div className="flex gap-2">
+                                      <Button
+                                        size="sm"
+                                        onClick={() => sendReply.mutate({ id: contact.id, adminReply: replyText })}
+                                        disabled={!replyText.trim() || sendReply.isPending}
+                                        data-testid={`button-send-reply-${contact.id}`}
+                                      >
+                                        <Send className="h-3 w-3 me-1" />
+                                        {t("admin.sendReply")}
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => { setReplyingToId(null); setReplyText(""); }}
+                                      >
+                                        {t("admin.cancelled")}
+                                      </Button>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             </TableCell>
                             <TableCell>{formatDate(contact.createdAt)}</TableCell>
                             <TableCell>{getStatusBadge(contact.status)}</TableCell>
                             <TableCell>
-                              <Select
-                                value={contact.status}
-                                onValueChange={(value) =>
-                                  updateContactStatus.mutate({ id: contact.id, status: value })
-                                }
-                              >
-                                <SelectTrigger className="w-32" data-testid={`select-contact-status-${contact.id}`}>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="new">{t("admin.new")}</SelectItem>
-                                  <SelectItem value="read">{t("admin.read")}</SelectItem>
-                                  <SelectItem value="replied">{t("admin.replied")}</SelectItem>
-                                </SelectContent>
-                              </Select>
+                              <div className="flex flex-col gap-2">
+                                <Select
+                                  value={contact.status}
+                                  onValueChange={(value) =>
+                                    updateContactStatus.mutate({ id: contact.id, status: value })
+                                  }
+                                >
+                                  <SelectTrigger className="w-32" data-testid={`select-contact-status-${contact.id}`}>
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="new">{t("admin.new")}</SelectItem>
+                                    <SelectItem value="read">{t("admin.read")}</SelectItem>
+                                    <SelectItem value="replied">{t("admin.replied")}</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                {replyingToId !== contact.id && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => setReplyingToId(contact.id)}
+                                    data-testid={`button-reply-${contact.id}`}
+                                  >
+                                    <MessageSquare className="h-3 w-3 me-1" />
+                                    {t("admin.reply")}
+                                  </Button>
+                                )}
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))}
