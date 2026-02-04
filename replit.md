@@ -84,7 +84,20 @@ The server serves both the API and the built frontend in production. In developm
 
 ## Recent Changes
 
-### Availability Management (Latest)
+### Admin Authentication System (Latest)
+- Secure admin login with username/password authentication
+- Bcrypt password hashing for secure credential storage
+- Admin credentials: username `daedadv_mh`, password `AdminAdv112233@`
+- Session-based authentication with proper session regeneration/destruction
+- All admin routes protected with authentication middleware
+- Separate Replit Auth integration for client users (OpenID Connect)
+
+### Database Tables
+- `admin_users` - Admin login credentials (hashed passwords)
+- `client_users` - Client user profiles via Replit Auth
+- `sessions` - Session storage for authentication
+
+### Availability Management
 - Admin can now manage available appointment slots from the Admin panel
 - New Availability tab in Admin dashboard with date picker and time slot selection
 - Slots can be toggled active/inactive without deletion
@@ -99,12 +112,32 @@ The server serves both the API and the built frontend in production. In developm
 
 ## API Endpoints
 
+### Admin Authentication
+- `POST /api/admin/login` - Admin login with username/password
+- `GET /api/admin/session` - Check admin session status
+- `POST /api/admin/logout` - Admin logout (destroys session)
+
+### Appointments (Admin Protected)
+- `POST /api/appointments` - Create appointment (public)
+- `GET /api/appointments` - Get all appointments (admin only)
+- `PATCH /api/appointments/:id` - Update appointment status (admin only)
+
+### Contact Requests (Admin Protected)
+- `POST /api/contact` - Submit contact form (public)
+- `GET /api/contact` - Get all contact requests (admin only)
+- `PATCH /api/contact/:id` - Update contact status (admin only)
+
 ### Available Slots
-- `GET /api/available-slots` - Get all slots (admin)
+- `GET /api/available-slots` - Get all slots (admin only)
 - `GET /api/available-slots/active` - Get only active slots (public, for booking)
-- `POST /api/available-slots` - Create new slot
-- `PATCH /api/available-slots/:id` - Update slot (toggle active/inactive)
-- `DELETE /api/available-slots/:id` - Delete slot
+- `POST /api/available-slots` - Create new slot (admin only)
+- `PATCH /api/available-slots/:id` - Update slot (admin only)
+- `DELETE /api/available-slots/:id` - Delete slot (admin only)
+
+### Client Authentication (Replit Auth)
+- `GET /api/login` - Initiate Replit Auth login flow
+- `GET /api/logout` - Logout from Replit Auth
+- `GET /api/auth/user` - Get current authenticated client user
 
 ### File Uploads
 - `POST /api/uploads/request-url` - Get presigned URL for file upload

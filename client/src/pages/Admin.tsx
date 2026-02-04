@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -30,7 +32,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip } from "lucide-react";
+import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip, LogOut, Shield } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Appointment, ContactRequest, AvailableSlot } from "@shared/schema";
@@ -40,11 +42,67 @@ const TIME_SLOTS = [
   "12:00", "12:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"
 ];
 
+interface AdminSession {
+  admin: { id: string; username: string };
+}
+
 export default function Admin() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    checkSession();
+  }, []);
+
+  const checkSession = async () => {
+    try {
+      const response = await fetch("/api/admin/session", { credentials: "include" });
+      if (response.ok) {
+        setIsAuthenticated(true);
+      }
+    } catch (error) {
+      console.error("Session check failed:", error);
+    } finally {
+      setIsCheckingAuth(false);
+    }
+  };
+
+  const loginMutation = useMutation({
+    mutationFn: async (credentials: { username: string; password: string }) => {
+      const response = await apiRequest("POST", "/api/admin/login", credentials);
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsAuthenticated(true);
+      toast({ title: t("admin.loginSuccess") });
+    },
+    onError: () => {
+      toast({ title: t("admin.loginFailed"), variant: "destructive" });
+    },
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/admin/logout");
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsAuthenticated(false);
+      setUsername("");
+      setPassword("");
+    },
+  });
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    loginMutation.mutate({ username, password });
+  };
 
   const appointmentsQuery = useQuery<Appointment[]>({
     queryKey: ["/api/appointments"],
@@ -171,6 +229,66 @@ export default function Admin() {
     });
   };
 
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center py-12 px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center">
+              <Shield className="h-6 w-6 text-gold" />
+            </div>
+            <CardTitle className="text-2xl">{t("admin.title")}</CardTitle>
+            <CardDescription>{t("admin.loginDescription")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">{t("admin.username")}</Label>
+                <Input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder={t("admin.usernamePlaceholder")}
+                  required
+                  data-testid="input-admin-username"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">{t("admin.password")}</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t("admin.passwordPlaceholder")}
+                  required
+                  data-testid="input-admin-password"
+                />
+              </div>
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={loginMutation.isPending}
+                data-testid="button-admin-login"
+              >
+                {loginMutation.isPending ? t("common.loading") : t("admin.login")}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen py-12">
       <div className="container mx-auto px-4">
@@ -178,18 +296,28 @@ export default function Admin() {
           <h1 className="text-3xl md:text-4xl font-bold">
             <span className="text-gold">{t("admin.title")}</span>
           </h1>
-          <Button
-            variant="outline"
-            onClick={() => {
-              appointmentsQuery.refetch();
-              contactsQuery.refetch();
-              slotsQuery.refetch();
-            }}
-            data-testid="button-refresh"
-          >
-            <RefreshCw className="h-4 w-4 me-2" />
-            {t("common.retry")}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                appointmentsQuery.refetch();
+                contactsQuery.refetch();
+                slotsQuery.refetch();
+              }}
+              data-testid="button-refresh"
+            >
+              <RefreshCw className="h-4 w-4 me-2" />
+              {t("common.retry")}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => logoutMutation.mutate()}
+              data-testid="button-admin-logout"
+            >
+              <LogOut className="h-4 w-4 me-2" />
+              {t("admin.logout")}
+            </Button>
+          </div>
         </div>
 
         <Tabs defaultValue="appointments" className="space-y-6">

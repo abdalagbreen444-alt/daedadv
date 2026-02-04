@@ -1,15 +1,83 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertAppointmentSchema, insertContactRequestSchema, insertAvailableSlotSchema } from "@shared/schema";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
+import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
+import bcrypt from "bcryptjs";
+
+const isAdminAuthenticated = async (req: Request, res: Response, next: NextFunction) => {
+  const adminId = (req.session as any)?.adminId;
+  if (!adminId) {
+    return res.status(401).json({ error: "Admin authentication required" });
+  }
+  const admin = await storage.getAdminById(adminId);
+  if (!admin) {
+    return res.status(401).json({ error: "Admin authentication required" });
+  }
+  (req as any).admin = admin;
+  next();
+};
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   
+  await setupAuth(app);
+  registerAuthRoutes(app);
   registerObjectStorageRoutes(app);
+  
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ error: "Username and password are required" });
+      }
+      const admin = await storage.getAdminByUsername(username);
+      if (!admin) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+      const isValidPassword = await bcrypt.compare(password, admin.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+      req.session.regenerate((err) => {
+        if (err) {
+          console.error("Session regeneration failed:", err);
+          return res.status(500).json({ error: "Login failed" });
+        }
+        (req.session as any).adminId = admin.id;
+        res.json({ success: true, admin: { id: admin.id, username: admin.username } });
+      });
+    } catch (error) {
+      console.error("Error during admin login:", error);
+      res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  app.get("/api/admin/session", async (req, res) => {
+    const adminId = (req.session as any)?.adminId;
+    if (!adminId) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+    const admin = await storage.getAdminById(adminId);
+    if (!admin) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+    res.json({ admin: { id: admin.id, username: admin.username } });
+  });
+
+  app.post("/api/admin/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("Session destruction failed:", err);
+        return res.status(500).json({ error: "Logout failed" });
+      }
+      res.clearCookie("connect.sid");
+      res.json({ success: true });
+    });
+  });
 
   app.post("/api/appointments", async (req, res) => {
     try {
@@ -22,7 +90,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/appointments", async (req, res) => {
+  app.get("/api/appointments", isAdminAuthenticated, async (req, res) => {
     try {
       const appointments = await storage.getAppointments();
       res.json(appointments);
@@ -32,7 +100,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/appointments/:id", async (req, res) => {
+  app.get("/api/appointments/:id", isAdminAuthenticated, async (req, res) => {
     try {
       const appointment = await storage.getAppointment(req.params.id);
       if (!appointment) {
@@ -45,7 +113,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/appointments/:id", async (req, res) => {
+  app.patch("/api/appointments/:id", isAdminAuthenticated, async (req, res) => {
     try {
       const { status } = req.body;
       if (!status) {
@@ -73,7 +141,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/contact", async (req, res) => {
+  app.get("/api/contact", isAdminAuthenticated, async (req, res) => {
     try {
       const contacts = await storage.getContactRequests();
       res.json(contacts);
@@ -83,7 +151,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/contact/:id", async (req, res) => {
+  app.get("/api/contact/:id", isAdminAuthenticated, async (req, res) => {
     try {
       const contact = await storage.getContactRequest(req.params.id);
       if (!contact) {
@@ -96,7 +164,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/contact/:id", async (req, res) => {
+  app.patch("/api/contact/:id", isAdminAuthenticated, async (req, res) => {
     try {
       const { status } = req.body;
       if (!status) {
@@ -113,7 +181,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/available-slots", async (req, res) => {
+  app.post("/api/available-slots", isAdminAuthenticated, async (req, res) => {
     try {
       const validatedData = insertAvailableSlotSchema.parse(req.body);
       const slot = await storage.createAvailableSlot(validatedData);
@@ -124,7 +192,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/available-slots", async (req, res) => {
+  app.get("/api/available-slots", isAdminAuthenticated, async (req, res) => {
     try {
       const slots = await storage.getAvailableSlots();
       res.json(slots);
@@ -144,7 +212,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/available-slots/:id", async (req, res) => {
+  app.patch("/api/available-slots/:id", isAdminAuthenticated, async (req, res) => {
     try {
       const updated = await storage.updateAvailableSlot(req.params.id, req.body);
       if (!updated) {
@@ -157,7 +225,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/available-slots/:id", async (req, res) => {
+  app.delete("/api/available-slots/:id", isAdminAuthenticated, async (req, res) => {
     try {
       await storage.deleteAvailableSlot(req.params.id);
       res.json({ success: true });
