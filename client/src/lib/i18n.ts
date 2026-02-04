@@ -70,7 +70,11 @@ const resources = {
         submit: "إرسال الطلب",
         success: "تم إرسال طلبك بنجاح! سنتواصل معك قريباً",
         selectService: "اختر الخدمة",
-        selectTime: "اختر الوقت"
+        selectTime: "اختر الوقت",
+        attachFiles: "إرفاق ملفات أو صور",
+        uploadHint: "يمكنك رفع صور أو ملفات (PDF, صور)",
+        noSlotsAvailable: "لا توجد مواعيد متاحة حالياً، يرجى التواصل معنا",
+        filesUploaded: "تم رفع الملفات بنجاح"
       },
       contact: {
         title: "تواصل معنا",
@@ -104,6 +108,7 @@ const resources = {
         title: "لوحة التحكم",
         appointments: "الحجوزات",
         contacts: "رسائل التواصل",
+        availability: "إدارة المواعيد المتاحة",
         pending: "قيد الانتظار",
         confirmed: "مؤكد",
         completed: "مكتمل",
@@ -113,10 +118,20 @@ const resources = {
         replied: "تم الرد",
         noAppointments: "لا توجد حجوزات",
         noContacts: "لا توجد رسائل",
+        noSlots: "لا توجد مواعيد متاحة",
         status: "الحالة",
         date: "التاريخ",
         actions: "الإجراءات",
-        updateStatus: "تحديث الحالة"
+        updateStatus: "تحديث الحالة",
+        addSlot: "إضافة موعد متاح",
+        selectDate: "اختر التاريخ",
+        selectTimes: "اختر الأوقات المتاحة",
+        active: "نشط",
+        inactive: "غير نشط",
+        deleteSlot: "حذف",
+        slotAdded: "تمت إضافة الموعد بنجاح",
+        slotDeleted: "تم حذف الموعد",
+        viewAttachments: "عرض المرفقات"
       },
       common: {
         loading: "جاري التحميل...",
@@ -201,7 +216,11 @@ const resources = {
         submit: "שלח בקשה",
         success: "הבקשה נשלחה בהצלחה! ניצור איתך קשר בהקדם",
         selectService: "בחר שירות",
-        selectTime: "בחר שעה"
+        selectTime: "בחר שעה",
+        attachFiles: "צרף קבצים או תמונות",
+        uploadHint: "ניתן להעלות קבצים או תמונות (PDF, תמונות)",
+        noSlotsAvailable: "אין תורים זמינים כרגע, אנא צור קשר",
+        filesUploaded: "הקבצים הועלו בהצלחה"
       },
       contact: {
         title: "צור קשר",
@@ -235,6 +254,7 @@ const resources = {
         title: "פאנל ניהול",
         appointments: "תורים",
         contacts: "הודעות",
+        availability: "ניהול זמינות",
         pending: "ממתין",
         confirmed: "מאושר",
         completed: "הושלם",
@@ -244,10 +264,20 @@ const resources = {
         replied: "נענה",
         noAppointments: "אין תורים",
         noContacts: "אין הודעות",
+        noSlots: "אין תורים זמינים",
         status: "סטטוס",
         date: "תאריך",
         actions: "פעולות",
-        updateStatus: "עדכן סטטוס"
+        updateStatus: "עדכן סטטוס",
+        addSlot: "הוסף תור זמין",
+        selectDate: "בחר תאריך",
+        selectTimes: "בחר שעות זמינות",
+        active: "פעיל",
+        inactive: "לא פעיל",
+        deleteSlot: "מחק",
+        slotAdded: "התור נוסף בהצלחה",
+        slotDeleted: "התור נמחק",
+        viewAttachments: "צפה בקבצים"
       },
       common: {
         loading: "טוען...",
@@ -332,7 +362,11 @@ const resources = {
         submit: "Submit Request",
         success: "Your request has been submitted successfully! We will contact you soon",
         selectService: "Select Service",
-        selectTime: "Select Time"
+        selectTime: "Select Time",
+        attachFiles: "Attach Files or Photos",
+        uploadHint: "You can upload files or photos (PDF, images)",
+        noSlotsAvailable: "No appointments available, please contact us",
+        filesUploaded: "Files uploaded successfully"
       },
       contact: {
         title: "Contact Us",
@@ -366,6 +400,7 @@ const resources = {
         title: "Admin Panel",
         appointments: "Appointments",
         contacts: "Contact Messages",
+        availability: "Availability Management",
         pending: "Pending",
         confirmed: "Confirmed",
         completed: "Completed",
@@ -375,10 +410,20 @@ const resources = {
         replied: "Replied",
         noAppointments: "No appointments",
         noContacts: "No messages",
+        noSlots: "No available slots",
         status: "Status",
         date: "Date",
         actions: "Actions",
-        updateStatus: "Update Status"
+        updateStatus: "Update Status",
+        addSlot: "Add Available Slot",
+        selectDate: "Select Date",
+        selectTimes: "Select Available Times",
+        active: "Active",
+        inactive: "Inactive",
+        deleteSlot: "Delete",
+        slotAdded: "Slot added successfully",
+        slotDeleted: "Slot deleted",
+        viewAttachments: "View Attachments"
       },
       common: {
         loading: "Loading...",

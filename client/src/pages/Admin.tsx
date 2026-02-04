@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -19,15 +22,29 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Calendar, MessageSquare, RefreshCw } from "lucide-react";
-import type { Appointment, ContactRequest } from "@shared/schema";
+import { Calendar as CalendarIcon, MessageSquare, RefreshCw, Clock, Trash2, Paperclip } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+import type { Appointment, ContactRequest, AvailableSlot } from "@shared/schema";
+
+const TIME_SLOTS = [
+  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+  "12:00", "12:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"
+];
 
 export default function Admin() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
 
   const appointmentsQuery = useQuery<Appointment[]>({
     queryKey: ["/api/appointments"],
@@ -37,6 +54,10 @@ export default function Admin() {
     queryKey: ["/api/contact"],
   });
 
+  const slotsQuery = useQuery<AvailableSlot[]>({
+    queryKey: ["/api/available-slots"],
+  });
+
   const updateAppointmentStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
       const response = await apiRequest("PATCH", `/api/appointments/${id}`, { status });
@@ -44,7 +65,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
-      toast({ title: "تم تحديث الحالة بنجاح" });
+      toast({ title: t("admin.updateStatus") });
     },
   });
 
@@ -55,9 +76,61 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/contact"] });
-      toast({ title: "تم تحديث الحالة بنجاح" });
+      toast({ title: t("admin.updateStatus") });
     },
   });
+
+  const createSlot = useMutation({
+    mutationFn: async (data: { date: string; timeSlots: string[]; isActive: boolean }) => {
+      const response = await apiRequest("POST", "/api/available-slots", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/available-slots"] });
+      toast({ title: t("admin.slotAdded") });
+      setSelectedDate(undefined);
+      setSelectedTimes([]);
+    },
+  });
+
+  const updateSlot = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<AvailableSlot> }) => {
+      const response = await apiRequest("PATCH", `/api/available-slots/${id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/available-slots"] });
+    },
+  });
+
+  const deleteSlot = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("DELETE", `/api/available-slots/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/available-slots"] });
+      toast({ title: t("admin.slotDeleted") });
+    },
+  });
+
+  const handleTimeToggle = (time: string) => {
+    setSelectedTimes(prev => 
+      prev.includes(time) 
+        ? prev.filter(t => t !== time)
+        : [...prev, time]
+    );
+  };
+
+  const handleAddSlot = () => {
+    if (selectedDate && selectedTimes.length > 0) {
+      createSlot.mutate({
+        date: format(selectedDate, "yyyy-MM-dd"),
+        timeSlots: selectedTimes.sort(),
+        isActive: true,
+      });
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -110,6 +183,7 @@ export default function Admin() {
             onClick={() => {
               appointmentsQuery.refetch();
               contactsQuery.refetch();
+              slotsQuery.refetch();
             }}
             data-testid="button-refresh"
           >
@@ -119,14 +193,18 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="appointments" className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsList className="grid w-full max-w-lg grid-cols-3">
             <TabsTrigger value="appointments" className="gap-2" data-testid="tab-appointments">
-              <Calendar className="h-4 w-4" />
+              <CalendarIcon className="h-4 w-4" />
               {t("admin.appointments")}
             </TabsTrigger>
             <TabsTrigger value="contacts" className="gap-2" data-testid="tab-contacts">
               <MessageSquare className="h-4 w-4" />
               {t("admin.contacts")}
+            </TabsTrigger>
+            <TabsTrigger value="availability" className="gap-2" data-testid="tab-availability">
+              <Clock className="h-4 w-4" />
+              {t("admin.availability")}
             </TabsTrigger>
           </TabsList>
 
@@ -134,7 +212,7 @@ export default function Admin() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-gold" />
+                  <CalendarIcon className="h-5 w-5 text-gold" />
                   {t("admin.appointments")}
                 </CardTitle>
               </CardHeader>
@@ -182,22 +260,29 @@ export default function Admin() {
                             </TableCell>
                             <TableCell>{getStatusBadge(appointment.status)}</TableCell>
                             <TableCell>
-                              <Select
-                                value={appointment.status}
-                                onValueChange={(value) =>
-                                  updateAppointmentStatus.mutate({ id: appointment.id, status: value })
-                                }
-                              >
-                                <SelectTrigger className="w-32" data-testid={`select-status-${appointment.id}`}>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="pending">{t("admin.pending")}</SelectItem>
-                                  <SelectItem value="confirmed">{t("admin.confirmed")}</SelectItem>
-                                  <SelectItem value="completed">{t("admin.completed")}</SelectItem>
-                                  <SelectItem value="cancelled">{t("admin.cancelled")}</SelectItem>
-                                </SelectContent>
-                              </Select>
+                              <div className="flex items-center gap-2">
+                                <Select
+                                  value={appointment.status}
+                                  onValueChange={(value) =>
+                                    updateAppointmentStatus.mutate({ id: appointment.id, status: value })
+                                  }
+                                >
+                                  <SelectTrigger className="w-32" data-testid={`select-status-${appointment.id}`}>
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="pending">{t("admin.pending")}</SelectItem>
+                                    <SelectItem value="confirmed">{t("admin.confirmed")}</SelectItem>
+                                    <SelectItem value="completed">{t("admin.completed")}</SelectItem>
+                                    <SelectItem value="cancelled">{t("admin.cancelled")}</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                {appointment.attachments && appointment.attachments.length > 0 && (
+                                  <Button variant="ghost" size="icon" title={t("admin.viewAttachments")}>
+                                    <Paperclip className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -287,6 +372,142 @@ export default function Admin() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="availability">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5 text-gold" />
+                    {t("admin.addSlot")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">{t("admin.selectDate")}</label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            "w-full justify-start text-start font-normal",
+                            !selectedDate && "text-muted-foreground"
+                          )}
+                          data-testid="button-select-date"
+                        >
+                          <CalendarIcon className="me-2 h-4 w-4" />
+                          {selectedDate ? format(selectedDate, "yyyy-MM-dd") : t("admin.selectDate")}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={selectedDate}
+                          onSelect={setSelectedDate}
+                          disabled={(date) => date < new Date()}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">{t("admin.selectTimes")}</label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {TIME_SLOTS.map((time) => (
+                        <div
+                          key={time}
+                          className={cn(
+                            "flex items-center justify-center p-2 rounded-md border cursor-pointer transition-colors",
+                            selectedTimes.includes(time)
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "hover-elevate"
+                          )}
+                          onClick={() => handleTimeToggle(time)}
+                          data-testid={`time-slot-${time}`}
+                        >
+                          <span className="text-sm">{time}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Button
+                    className="w-full"
+                    onClick={handleAddSlot}
+                    disabled={!selectedDate || selectedTimes.length === 0 || createSlot.isPending}
+                    data-testid="button-add-slot"
+                  >
+                    {t("admin.addSlot")}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CalendarIcon className="h-5 w-5 text-gold" />
+                    {t("admin.availability")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {slotsQuery.isLoading ? (
+                    <div className="space-y-4">
+                      {[1, 2, 3].map((i) => (
+                        <Skeleton key={i} className="h-16 w-full" />
+                      ))}
+                    </div>
+                  ) : slotsQuery.data?.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-8">
+                      {t("admin.noSlots")}
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {slotsQuery.data?.map((slot) => (
+                        <div
+                          key={slot.id}
+                          className="flex items-center justify-between p-4 border rounded-lg"
+                          data-testid={`slot-${slot.id}`}
+                        >
+                          <div className="space-y-1">
+                            <div className="font-medium">{slot.date}</div>
+                            <div className="flex flex-wrap gap-1">
+                              {slot.timeSlots.map((time) => (
+                                <Badge key={time} variant="secondary" className="text-xs">
+                                  {time}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
+                              <Checkbox
+                                id={`active-${slot.id}`}
+                                checked={slot.isActive}
+                                onCheckedChange={(checked) =>
+                                  updateSlot.mutate({ id: slot.id, data: { isActive: !!checked } })
+                                }
+                              />
+                              <label htmlFor={`active-${slot.id}`} className="text-sm">
+                                {slot.isActive ? t("admin.active") : t("admin.inactive")}
+                              </label>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => deleteSlot.mutate(slot.id)}
+                              data-testid={`button-delete-slot-${slot.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
       </div>
