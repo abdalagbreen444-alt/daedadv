@@ -51,22 +51,59 @@ export function generateVerificationCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
+// Format phone number to international format for Israeli numbers
+export function formatIsraeliPhone(phone: string): string {
+  // Remove all spaces, dashes, and parentheses
+  let cleaned = phone.replace(/[\s\-\(\)]/g, '');
+  
+  // If already in full international format (+972...)
+  if (cleaned.startsWith('+972')) {
+    return cleaned;
+  }
+  
+  // If in international format without + (972...)
+  if (cleaned.startsWith('972')) {
+    return '+' + cleaned;
+  }
+  
+  // If local Israeli format starting with 0 (05XXXXXXXX)
+  if (cleaned.startsWith('0')) {
+    // Remove leading 0 and add +972
+    return '+972' + cleaned.substring(1);
+  }
+  
+  // If just the number without prefix (5XXXXXXXX)
+  if (cleaned.length === 9 && cleaned.startsWith('5')) {
+    return '+972' + cleaned;
+  }
+  
+  // Default: add + if not present
+  return cleaned.startsWith('+') ? cleaned : '+' + cleaned;
+}
+
 export async function sendVerificationSMS(toPhone: string, code: string): Promise<boolean> {
   try {
     const client = await getTwilioClient();
     const fromPhone = await getTwilioFromPhoneNumber();
     
-    const formattedPhone = toPhone.startsWith('+') ? toPhone : `+${toPhone}`;
+    // Format to international Israeli format
+    const formattedPhone = formatIsraeliPhone(toPhone);
     
-    await client.messages.create({
+    console.log(`Sending SMS to: ${formattedPhone} from: ${fromPhone}`);
+    
+    const message = await client.messages.create({
       body: `رمز التحقق الخاص بك هو: ${code} - مكتب المحامي داعد محاجنه`,
       from: fromPhone,
       to: formattedPhone
     });
     
+    console.log(`SMS sent successfully. SID: ${message.sid}, Status: ${message.status}`);
     return true;
-  } catch (error) {
-    console.error('Error sending SMS:', error);
+  } catch (error: any) {
+    console.error('Error sending SMS:', error?.message || error);
+    if (error?.code) {
+      console.error('Twilio error code:', error.code);
+    }
     return false;
   }
 }

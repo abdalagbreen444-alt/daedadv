@@ -2,16 +2,19 @@ import type { Express } from "express";
 import { authStorage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
 import bcrypt from "bcryptjs";
-import { generateVerificationCode, sendVerificationSMS } from "../../twilio";
+import { generateVerificationCode, sendVerificationSMS, formatIsraeliPhone } from "../../twilio";
 
 export function registerAuthRoutes(app: Express): void {
   app.post("/api/client/register", async (req, res) => {
     try {
-      const { phone, password, firstName, lastName } = req.body;
+      const { phone: rawPhone, password, firstName, lastName } = req.body;
       
-      if (!phone || !password || !firstName || !lastName) {
+      if (!rawPhone || !password || !firstName || !lastName) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       if (password.length < 6) {
         return res.status(400).json({ error: "PASSWORD_TOO_SHORT" });
@@ -64,11 +67,14 @@ export function registerAuthRoutes(app: Express): void {
 
   app.post("/api/client/verify-registration", async (req, res) => {
     try {
-      const { phone, code } = req.body;
+      const { phone: rawPhone, code } = req.body;
       
-      if (!phone || !code) {
+      if (!rawPhone || !code) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       const verificationCode = await authStorage.getValidVerificationCode(phone, code, 'registration');
       
@@ -116,11 +122,14 @@ export function registerAuthRoutes(app: Express): void {
 
   app.post("/api/client/login", async (req, res) => {
     try {
-      const { phone, password } = req.body;
+      const { phone: rawPhone, password } = req.body;
       
-      if (!phone || !password) {
+      if (!rawPhone || !password) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       const user = await authStorage.getUserByPhone(phone);
       if (!user) {
@@ -163,11 +172,14 @@ export function registerAuthRoutes(app: Express): void {
 
   app.post("/api/client/verify-login", async (req, res) => {
     try {
-      const { phone, code, rememberMe } = req.body;
+      const { phone: rawPhone, code, rememberMe } = req.body;
       
-      if (!phone || !code) {
+      if (!rawPhone || !code) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       const verificationCode = await authStorage.getValidVerificationCode(phone, code, 'login');
       
@@ -217,11 +229,14 @@ export function registerAuthRoutes(app: Express): void {
 
   app.post("/api/client/resend-code", async (req, res) => {
     try {
-      const { phone, type } = req.body;
+      const { phone: rawPhone, type } = req.body;
       
-      if (!phone || !type) {
+      if (!rawPhone || !type) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       if (type !== 'registration' && type !== 'login' && type !== 'password_reset') {
         return res.status(400).json({ error: "INVALID_TYPE" });
@@ -254,11 +269,14 @@ export function registerAuthRoutes(app: Express): void {
 
   app.post("/api/client/forgot-password", async (req, res) => {
     try {
-      const { phone } = req.body;
+      const { phone: rawPhone } = req.body;
       
-      if (!phone) {
+      if (!rawPhone) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       const user = await authStorage.getUserByPhone(phone);
       
@@ -291,11 +309,14 @@ export function registerAuthRoutes(app: Express): void {
 
   app.post("/api/client/verify-reset-code", async (req, res) => {
     try {
-      const { phone, code } = req.body;
+      const { phone: rawPhone, code } = req.body;
       
-      if (!phone || !code) {
+      if (!rawPhone || !code) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       const verificationCode = await authStorage.getValidVerificationCode(phone, code, 'password_reset');
       
@@ -312,11 +333,14 @@ export function registerAuthRoutes(app: Express): void {
 
   app.post("/api/client/reset-password", async (req, res) => {
     try {
-      const { phone, code, newPassword } = req.body;
+      const { phone: rawPhone, code, newPassword } = req.body;
       
-      if (!phone || !code || !newPassword) {
+      if (!rawPhone || !code || !newPassword) {
         return res.status(400).json({ error: "MISSING_FIELDS" });
       }
+
+      // Normalize phone number to international format
+      const phone = formatIsraeliPhone(rawPhone);
 
       if (newPassword.length < 6) {
         return res.status(400).json({ error: "PASSWORD_TOO_SHORT" });
