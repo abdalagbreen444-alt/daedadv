@@ -2,15 +2,18 @@ import {
   users, 
   appointments, 
   contactRequests,
+  availableSlots,
   type User, 
   type InsertUser,
   type Appointment,
   type InsertAppointment,
   type ContactRequest,
-  type InsertContactRequest
+  type InsertContactRequest,
+  type AvailableSlot,
+  type InsertAvailableSlot
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, gte } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -26,6 +29,13 @@ export interface IStorage {
   getContactRequests(): Promise<ContactRequest[]>;
   getContactRequest(id: string): Promise<ContactRequest | undefined>;
   updateContactRequestStatus(id: string, status: string): Promise<ContactRequest | undefined>;
+  
+  createAvailableSlot(slot: InsertAvailableSlot): Promise<AvailableSlot>;
+  getAvailableSlots(): Promise<AvailableSlot[]>;
+  getActiveAvailableSlots(): Promise<AvailableSlot[]>;
+  getAvailableSlot(id: string): Promise<AvailableSlot | undefined>;
+  updateAvailableSlot(id: string, data: Partial<InsertAvailableSlot>): Promise<AvailableSlot | undefined>;
+  deleteAvailableSlot(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -88,6 +98,43 @@ export class DatabaseStorage implements IStorage {
       .where(eq(contactRequests.id, id))
       .returning();
     return updated || undefined;
+  }
+
+  async createAvailableSlot(slot: InsertAvailableSlot): Promise<AvailableSlot> {
+    const [newSlot] = await db.insert(availableSlots).values(slot).returning();
+    return newSlot;
+  }
+
+  async getAvailableSlots(): Promise<AvailableSlot[]> {
+    return await db.select().from(availableSlots).orderBy(availableSlots.date);
+  }
+
+  async getActiveAvailableSlots(): Promise<AvailableSlot[]> {
+    const today = new Date().toISOString().split('T')[0];
+    return await db
+      .select()
+      .from(availableSlots)
+      .where(eq(availableSlots.isActive, true))
+      .orderBy(availableSlots.date);
+  }
+
+  async getAvailableSlot(id: string): Promise<AvailableSlot | undefined> {
+    const [slot] = await db.select().from(availableSlots).where(eq(availableSlots.id, id));
+    return slot || undefined;
+  }
+
+  async updateAvailableSlot(id: string, data: Partial<InsertAvailableSlot>): Promise<AvailableSlot | undefined> {
+    const [updated] = await db
+      .update(availableSlots)
+      .set(data)
+      .where(eq(availableSlots.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteAvailableSlot(id: string): Promise<boolean> {
+    const result = await db.delete(availableSlots).where(eq(availableSlots.id, id));
+    return true;
   }
 }
 

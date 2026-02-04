@@ -17,6 +17,22 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+export const availableSlots = pgTable("available_slots", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  date: text("date").notNull(),
+  timeSlots: text("time_slots").array().notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAvailableSlotSchema = createInsertSchema(availableSlots).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAvailableSlot = z.infer<typeof insertAvailableSlotSchema>;
+export type AvailableSlot = typeof availableSlots.$inferSelect;
+
 export const appointments = pgTable("appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   fullName: text("full_name").notNull(),
@@ -26,6 +42,7 @@ export const appointments = pgTable("appointments", {
   preferredDate: text("preferred_date").notNull(),
   preferredTime: text("preferred_time").notNull(),
   notes: text("notes"),
+  attachments: text("attachments").array(),
   status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
