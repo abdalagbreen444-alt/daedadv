@@ -13,7 +13,7 @@ export function SEO({
   title,
   description,
   keywords,
-  ogImage = "/og-image.png",
+  ogImage,
   ogType = "website",
 }: SEOProps) {
   const { t, i18n } = useTranslation();
@@ -27,6 +27,9 @@ export function SEO({
 
   const pageTitle = title ? `${title} | ${siteTitle}` : siteTitle;
   const pageDescription = description || defaultDescription;
+  
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://daedmajnah.replit.app";
+  const fullOgImage = ogImage || `${baseUrl}/og-image.png`;
 
   return (
     <Helmet>
@@ -37,10 +40,12 @@ export function SEO({
       <meta property="og:title" content={pageTitle} />
       <meta property="og:description" content={pageDescription} />
       <meta property="og:type" content={ogType} />
-      <meta property="og:image" content={ogImage} />
+      <meta property="og:image" content={fullOgImage} />
+      <meta property="og:url" content={baseUrl} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={pageTitle} />
       <meta name="twitter:description" content={pageDescription} />
+      <meta name="twitter:image" content={fullOgImage} />
     </Helmet>
   );
 }
