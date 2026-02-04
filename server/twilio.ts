@@ -116,17 +116,17 @@ export async function sendVerificationWhatsApp(toPhone: string, code: string): P
     const formattedPhone = formatIsraeliPhone(toPhone);
     
     // WhatsApp numbers must be prefixed with "whatsapp:"
-    // Using Twilio's WhatsApp sandbox number for testing
-    // For production, you need to register your WhatsApp Business number
-    const whatsappFrom = 'whatsapp:+14155238886'; // Twilio sandbox number
+    const whatsappFrom = 'whatsapp:+14155238886'; // Twilio WhatsApp number
     const whatsappTo = `whatsapp:${formattedPhone}`;
     
     console.log(`Sending WhatsApp to: ${whatsappTo} from: ${whatsappFrom}`);
     
+    // Using Content Template for WhatsApp messages
     const message = await client.messages.create({
-      body: `رمز التحقق الخاص بك هو: ${code}\n\nمكتب المحامي داعد محاجنه\nYour verification code is: ${code}`,
       from: whatsappFrom,
-      to: whatsappTo
+      to: whatsappTo,
+      contentSid: 'HX229f5a04fd0510ce1b071852155d3e75',
+      contentVariables: JSON.stringify({ "1": code })
     });
     
     console.log(`WhatsApp sent successfully. SID: ${message.sid}, Status: ${message.status}`);
