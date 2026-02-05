@@ -139,9 +139,19 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-border mt-8 pt-8 text-center">
+        <div className="border-t border-border mt-8 pt-8 text-center space-y-2">
           <p className="text-muted-foreground text-sm">
-            © {currentYear} {t("footer.rights")} | {t("footer.attorney")}
+            © {currentYear} {t("footer.rights")} | المحامية دعد عصام محاجنة
+          </p>
+          <p className="text-muted-foreground text-xs">
+            {t("footer.designBy")} عبدالله جبارين | {t("footer.orderWebsite")}: {" "}
+            <a 
+              href="tel:0527978722" 
+              className="text-gold hover:underline"
+              data-testid="footer-developer-phone"
+            >
+              0527978722
+            </a>
           </p>
         </div>
       </div>

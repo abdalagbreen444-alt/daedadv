@@ -132,7 +132,9 @@ const resources = {
       },
       footer: {
         rights: "جميع الحقوق محفوظة",
-        attorney: "المحامية دעد עصام محاجנه",
+        attorney: "المحامية دعد عصام محاجنة",
+        designBy: "تصميم وتطوير",
+        orderWebsite: "لطلب موقع أو تطبيق",
         followUs: "تابعونا",
         quickLinks: "روابط سريعة",
         contactInfo: "معلومات التواصل"
@@ -441,6 +443,8 @@ const resources = {
       footer: {
         rights: "כל הזכויות שמורות",
         attorney: "עורכת הדין דעד עיסאם מחאג'נה",
+        designBy: "עיצוב ופיתוח",
+        orderWebsite: "להזמנת אתר או אפליקציה",
         followUs: "עקבו אחרינו",
         quickLinks: "קישורים מהירים",
         contactInfo: "פרטי התקשרות"
@@ -745,6 +749,8 @@ const resources = {
       footer: {
         rights: "All Rights Reserved",
         attorney: "Attorney Daed Essam Mahajane",
+        designBy: "Design & Development by",
+        orderWebsite: "To order a website or app",
         followUs: "Follow Us",
         quickLinks: "Quick Links",
         contactInfo: "Contact Information"
