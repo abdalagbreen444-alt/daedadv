@@ -9,12 +9,24 @@ const resources = {
         home: "الرئيسية",
         services: "الخدمات",
         about: "من نحن",
+        gallery: "المعرض",
         contact: "تواصل معنا",
         booking: "حجز موعد",
         admin: "لوحة التحكم",
         myOrders: "طلباتي",
         login: "تسجيل الدخول",
         logout: "تسجيل الخروج"
+      },
+      gallery: {
+        title: "معرض الوسائط",
+        subtitle: "شاهد أحدث الفيديوهات والصور المتعلقة بخدماتنا القانونية",
+        image: "صورة",
+        video: "فيديو",
+        noMedia: "لا توجد وسائط متاحة",
+        noMediaDescription: "سيتم إضافة محتوى جديد قريباً",
+        errorLoading: "حدث خطأ في تحميل المعرض",
+        retry: "إعادة المحاولة",
+        videoNotSupported: "متصفحك لا يدعم تشغيل الفيديو"
       },
       hero: {
         title: "مكتب المحامية دعد عصام محاجنة",
@@ -303,12 +315,24 @@ const resources = {
         home: "ראשי",
         services: "שירותים",
         about: "אודות",
+        gallery: "גלריה",
         contact: "צור קשר",
         booking: "קביעת תור",
         admin: "פאנל ניהול",
         myOrders: "ההזמנות שלי",
         login: "התחברות",
         logout: "התנתקות"
+      },
+      gallery: {
+        title: "גלריית מדיה",
+        subtitle: "צפו בסרטונים ובתמונות העדכניים ביותר הקשורים לשירותים המשפטיים שלנו",
+        image: "תמונה",
+        video: "סרטון",
+        noMedia: "אין מדיה זמינה",
+        noMediaDescription: "תוכן חדש יתווסף בקרוב",
+        errorLoading: "שגיאה בטעינת הגלריה",
+        retry: "נסה שוב",
+        videoNotSupported: "הדפדפן שלך אינו תומך בהפעלת וידאו"
       },
       hero: {
         title: "משרד עורכי דין דעד מחאג'נה",
@@ -593,12 +617,24 @@ const resources = {
         home: "Home",
         services: "Services",
         about: "About",
+        gallery: "Gallery",
         contact: "Contact",
         booking: "Book Appointment",
         admin: "Admin Panel",
         myOrders: "My Orders",
         login: "Login",
         logout: "Logout"
+      },
+      gallery: {
+        title: "Media Gallery",
+        subtitle: "Watch the latest videos and images related to our legal services",
+        image: "Image",
+        video: "Video",
+        noMedia: "No media available",
+        noMediaDescription: "New content will be added soon",
+        errorLoading: "Error loading gallery",
+        retry: "Retry",
+        videoNotSupported: "Your browser does not support video playback"
       },
       hero: {
         title: "Daed Mahajane Law Office",

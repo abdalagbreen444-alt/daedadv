@@ -19,6 +19,7 @@ export function Header() {
     { path: "/", label: t("nav.home") },
     { path: "/services", label: t("nav.services") },
     { path: "/about", label: t("nav.about") },
+    { path: "/gallery", label: t("nav.gallery") },
     { path: "/contact", label: t("nav.contact") },
     { path: "/booking", label: t("nav.booking") },
   ];

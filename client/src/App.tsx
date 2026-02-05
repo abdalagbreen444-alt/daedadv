@@ -14,6 +14,7 @@ import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Booking from "@/pages/Booking";
 import MyOrders from "@/pages/MyOrders";
+import Gallery from "@/pages/Gallery";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import ForgotPassword from "@/pages/ForgotPassword";
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/services" component={Services} />
       <Route path="/about" component={About} />
+      <Route path="/gallery" component={Gallery} />
       <Route path="/contact">
         <ProtectedRoute>
           <Contact />
