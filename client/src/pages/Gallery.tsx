@@ -13,6 +13,20 @@ export default function Gallery() {
   const { data: media, isLoading, isError, refetch } = useQuery<Update[]>({
     queryKey: ["/api/updates/published"],
   });
+  
+  const getInstagramEmbedUrl = (url: string) => {
+    const reelMatch = url.match(/instagram\.com\/reel\/([^/?]+)/i);
+    const postMatch = url.match(/instagram\.com\/p\/([^/?]+)/i);
+    if (reelMatch) {
+      return `https://www.instagram.com/reel/${reelMatch[1]}/embed`;
+    }
+    if (postMatch) {
+      return `https://www.instagram.com/p/${postMatch[1]}/embed`;
+    }
+    return null;
+  };
+  
+  const isInstagramUrl = (url: string) => /instagram\.com/i.test(url);
 
   return (
     <div className="min-h-screen py-12">
@@ -69,7 +83,14 @@ export default function Gallery() {
                 data-testid={`gallery-item-${item.id}`}
               >
                 <div className="relative aspect-video bg-muted">
-                  {item.mediaType === "image" ? (
+                  {isInstagramUrl(item.mediaUrl) && getInstagramEmbedUrl(item.mediaUrl) ? (
+                    <iframe
+                      src={getInstagramEmbedUrl(item.mediaUrl)!}
+                      className="w-full h-full"
+                      allowFullScreen
+                      title={item.title}
+                    />
+                  ) : item.mediaType === "image" ? (
                     <img
                       src={item.mediaUrl}
                       alt={item.title}

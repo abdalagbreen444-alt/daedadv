@@ -76,6 +76,32 @@ export default function Admin() {
   const [mediaUrl, setMediaUrl] = useState("");
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   
+  const isSocialMediaUrl = (url: string) => {
+    const socialPatterns = [
+      /instagram\.com/i,
+      /facebook\.com/i,
+      /fb\.watch/i,
+      /tiktok\.com/i,
+      /youtube\.com/i,
+      /youtu\.be/i,
+      /twitter\.com/i,
+      /x\.com/i,
+    ];
+    return socialPatterns.some(pattern => pattern.test(url));
+  };
+  
+  const getInstagramEmbedUrl = (url: string) => {
+    const reelMatch = url.match(/instagram\.com\/reel\/([^/?]+)/i);
+    const postMatch = url.match(/instagram\.com\/p\/([^/?]+)/i);
+    if (reelMatch) {
+      return `https://www.instagram.com/reel/${reelMatch[1]}/embed`;
+    }
+    if (postMatch) {
+      return `https://www.instagram.com/p/${postMatch[1]}/embed`;
+    }
+    return null;
+  };
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -1035,7 +1061,22 @@ export default function Admin() {
                     />
                     {mediaUrl && (
                       <div className="mt-2 p-2 border rounded-md bg-muted/50">
-                        {mediaType === "image" ? (
+                        {isSocialMediaUrl(mediaUrl) ? (
+                          getInstagramEmbedUrl(mediaUrl) ? (
+                            <iframe
+                              src={getInstagramEmbedUrl(mediaUrl)!}
+                              className="w-full max-w-md mx-auto rounded"
+                              style={{ minHeight: "400px" }}
+                              allowFullScreen
+                              title="Instagram Preview"
+                            />
+                          ) : (
+                            <div className="text-center py-4 text-muted-foreground">
+                              <p className="text-sm">{t("admin.socialMediaNotice")}</p>
+                              <p className="text-xs mt-1">{t("admin.uploadFileInstead")}</p>
+                            </div>
+                          )
+                        ) : mediaType === "image" ? (
                           <img 
                             src={mediaUrl} 
                             alt="Preview" 
