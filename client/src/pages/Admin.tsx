@@ -1051,52 +1051,28 @@ export default function Admin() {
                     />
                   </div>
                   
-                  <div className="space-y-2">
-                    <Label>{t("admin.mediaUrl")}</Label>
-                    <Input
-                      value={mediaUrl}
-                      onChange={(e) => setMediaUrl(e.target.value)}
-                      placeholder={t("admin.mediaUrlPlaceholder")}
-                      data-testid="input-media-url"
-                    />
-                    {mediaUrl && (
-                      <div className="mt-2 p-2 border rounded-md bg-muted/50">
-                        {isSocialMediaUrl(mediaUrl) ? (
-                          getInstagramEmbedUrl(mediaUrl) ? (
-                            <iframe
-                              src={getInstagramEmbedUrl(mediaUrl)!}
-                              className="w-full max-w-md mx-auto rounded border-0"
-                              style={{ minHeight: "500px", background: "transparent" }}
-                              allowFullScreen
-                              scrolling="no"
-                              title="Instagram Preview"
-                            />
-                          ) : (
-                            <div className="text-center py-4 text-muted-foreground">
-                              <p className="text-sm">{t("admin.socialMediaNotice")}</p>
-                              <p className="text-xs mt-1">{t("admin.uploadFileInstead")}</p>
-                            </div>
-                          )
-                        ) : mediaType === "image" ? (
-                          <img 
-                            src={mediaUrl} 
-                            alt="Preview" 
-                            className="max-h-32 rounded object-contain mx-auto"
-                          />
-                        ) : (
-                          <video 
-                            src={mediaUrl} 
-                            className="max-h-32 rounded mx-auto"
-                            controls
-                            preload="metadata"
-                            playsInline
-                          >
-                            <source src={mediaUrl} type="video/mp4" />
-                          </video>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  {mediaUrl && (
+                    <div className="p-3 border rounded-md bg-muted/50">
+                      <Label className="text-xs text-muted-foreground mb-2 block">{t("admin.preview")}</Label>
+                      {mediaType === "image" ? (
+                        <img 
+                          src={mediaUrl} 
+                          alt="Preview" 
+                          className="max-h-48 rounded object-contain mx-auto"
+                        />
+                      ) : (
+                        <video 
+                          src={mediaUrl} 
+                          className="max-h-48 rounded mx-auto w-full"
+                          controls
+                          preload="metadata"
+                          playsInline
+                        >
+                          <source src={mediaUrl} type="video/mp4" />
+                        </video>
+                      )}
+                    </div>
+                  )}
                   
                   <Button
                     onClick={() => {
