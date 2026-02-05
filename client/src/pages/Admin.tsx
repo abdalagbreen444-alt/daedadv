@@ -1088,7 +1088,11 @@ export default function Admin() {
                             src={mediaUrl} 
                             className="max-h-32 rounded mx-auto"
                             controls
-                          />
+                            preload="metadata"
+                            playsInline
+                          >
+                            <source src={mediaUrl} type="video/mp4" />
+                          </video>
                         )}
                       </div>
                     )}
