@@ -84,7 +84,15 @@ The server serves both the API and the built frontend in production. In developm
 
 ## Recent Changes
 
-### Customer Portal (Latest)
+### Media Gallery (Latest)
+- Added customer-facing Media Gallery page at `/gallery`
+- Displays published images and videos uploaded by admin
+- Supports image preview and video playback with controls
+- Full multi-language support (Arabic, Hebrew, English) with RTL/LTR handling
+- Loading skeleton, error handling, and empty state UI
+- Navigation link added to header for easy access
+
+### Customer Portal
 - Added "My Orders" page for customers to view their appointment history
 - Customers can log in using Replit Auth (Google/GitHub/email via OpenID Connect)
 - Login/logout buttons and "My Orders" navigation link in header
