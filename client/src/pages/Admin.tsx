@@ -94,10 +94,10 @@ export default function Admin() {
     const reelMatch = url.match(/instagram\.com\/reel\/([^/?]+)/i);
     const postMatch = url.match(/instagram\.com\/p\/([^/?]+)/i);
     if (reelMatch) {
-      return `https://www.instagram.com/reel/${reelMatch[1]}/embed`;
+      return `https://www.instagram.com/reel/${reelMatch[1]}/embed/captioned/`;
     }
     if (postMatch) {
-      return `https://www.instagram.com/p/${postMatch[1]}/embed`;
+      return `https://www.instagram.com/p/${postMatch[1]}/embed/captioned/`;
     }
     return null;
   };
@@ -1065,9 +1065,10 @@ export default function Admin() {
                           getInstagramEmbedUrl(mediaUrl) ? (
                             <iframe
                               src={getInstagramEmbedUrl(mediaUrl)!}
-                              className="w-full max-w-md mx-auto rounded"
-                              style={{ minHeight: "400px" }}
+                              className="w-full max-w-md mx-auto rounded border-0"
+                              style={{ minHeight: "500px", background: "transparent" }}
                               allowFullScreen
+                              scrolling="no"
                               title="Instagram Preview"
                             />
                           ) : (

@@ -18,10 +18,10 @@ export default function Gallery() {
     const reelMatch = url.match(/instagram\.com\/reel\/([^/?]+)/i);
     const postMatch = url.match(/instagram\.com\/p\/([^/?]+)/i);
     if (reelMatch) {
-      return `https://www.instagram.com/reel/${reelMatch[1]}/embed`;
+      return `https://www.instagram.com/reel/${reelMatch[1]}/embed/captioned/`;
     }
     if (postMatch) {
-      return `https://www.instagram.com/p/${postMatch[1]}/embed`;
+      return `https://www.instagram.com/p/${postMatch[1]}/embed/captioned/`;
     }
     return null;
   };
