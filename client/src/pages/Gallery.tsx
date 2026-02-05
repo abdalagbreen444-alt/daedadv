@@ -4,11 +4,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SEO } from "@/components/SEO";
-import { ImageIcon, Video, AlertCircle } from "lucide-react";
+import { ImageIcon, Video, AlertCircle, Play } from "lucide-react";
 import type { Update } from "@shared/schema";
+import { useState } from "react";
 
 export default function Gallery() {
   const { t } = useTranslation();
+  const [playingVideo, setPlayingVideo] = useState<string | null>(null);
 
   const { data: media, isLoading, isError, refetch } = useQuery<Update[]>({
     queryKey: ["/api/updates/published"],
@@ -49,9 +51,9 @@ export default function Gallery() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Card key={i} className="overflow-hidden">
+              <Card key={i} className="break-inside-avoid overflow-hidden">
                 <Skeleton className="aspect-video w-full" />
                 <CardContent className="p-4">
                   <Skeleton className="h-6 w-3/4 mb-2" />
@@ -75,41 +77,58 @@ export default function Gallery() {
             </CardContent>
           </Card>
         ) : media && media.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
             {media.map((item) => (
               <Card 
                 key={item.id} 
-                className="overflow-hidden hover-elevate transition-all duration-300"
+                className="break-inside-avoid overflow-hidden hover-elevate transition-all duration-300 group"
                 data-testid={`gallery-item-${item.id}`}
               >
-                <div className="relative aspect-video bg-muted">
+                <div className="relative bg-black">
                   {isInstagramUrl(item.mediaUrl) && getInstagramEmbedUrl(item.mediaUrl) ? (
-                    <iframe
-                      src={getInstagramEmbedUrl(item.mediaUrl)!}
-                      className="w-full h-full"
-                      allowFullScreen
-                      title={item.title}
-                    />
+                    <div className="aspect-[9/16] max-h-[500px]">
+                      <iframe
+                        src={getInstagramEmbedUrl(item.mediaUrl)!}
+                        className="w-full h-full border-0"
+                        allowFullScreen
+                        scrolling="no"
+                        title={item.title}
+                      />
+                    </div>
                   ) : item.mediaType === "image" ? (
                     <img
                       src={item.mediaUrl}
                       alt={item.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-auto object-contain"
                       loading="lazy"
                     />
                   ) : (
-                    <video
-                      src={item.mediaUrl}
-                      controls
-                      className="w-full h-full object-cover"
-                      preload="metadata"
-                    >
-                      <source src={item.mediaUrl} type="video/mp4" />
-                      {t("gallery.videoNotSupported")}
-                    </video>
+                    <div className="relative">
+                      <video
+                        src={item.mediaUrl}
+                        controls
+                        controlsList="nodownload"
+                        className="w-full h-auto max-h-[600px] object-contain"
+                        preload="metadata"
+                        playsInline
+                        onPlay={() => setPlayingVideo(item.id.toString())}
+                        onPause={() => setPlayingVideo(null)}
+                        onEnded={() => setPlayingVideo(null)}
+                      >
+                        <source src={item.mediaUrl} type="video/mp4" />
+                        {t("gallery.videoNotSupported")}
+                      </video>
+                      {playingVideo !== item.id.toString() && (
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="bg-gold/90 rounded-full p-4 shadow-lg">
+                            <Play className="h-8 w-8 text-navy fill-current" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
                   <Badge 
-                    className="absolute top-2 end-2 gap-1"
+                    className="absolute top-3 end-3 gap-1 bg-black/60 hover:bg-black/80 text-white border-0 backdrop-blur-sm"
                     variant="secondary"
                   >
                     {item.mediaType === "image" ? (
@@ -125,7 +144,7 @@ export default function Gallery() {
                     )}
                   </Badge>
                 </div>
-                <CardContent className="p-4">
+                <CardContent className="p-4 bg-card">
                   <h3 className="font-semibold text-lg mb-1">{item.title}</h3>
                   {item.content && (
                     <p className="text-sm text-muted-foreground line-clamp-2">
